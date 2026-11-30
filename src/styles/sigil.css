@@ -1,0 +1,42 @@
+/* The magic circle: a large diamond-and-rings sigil with rune rings, faint behind the panel.
+   Kept square (no stretch) and larger than the bay, so the bay's edges crop it. */
+.zw-sigil {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 165%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+/* Three stacked layers (the diamond and rings, the outer runes, the inner runes), so each can turn
+   on its own without the bay being repainted. */
+.zw-sigil > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.zw-sigil-lines,
+.zw-sigil-rune {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke: color-mix(in srgb, var(--color-system) 40%, transparent);
+  stroke-width: 0.9;
+}
+
+.zw-sigil-rune {
+  stroke: color-mix(in srgb, var(--color-ice) 40%, transparent);
+  stroke-linecap: round;
+}
+
+/* The magic circle turns slowly: the diamond one way, the rune rings each at their own pace. */
+@media (prefers-reduced-motion: no-preference) {
+  .zw-sigil-base { animation: zw-turn 180s linear infinite; }
+  .zw-sigil-ring-outer { animation: zw-turn 120s linear infinite reverse; }
+  .zw-sigil-ring-inner { animation: zw-turn 75s linear infinite; }
+}
+
+@keyframes zw-turn { to { transform: rotate(360deg); } }

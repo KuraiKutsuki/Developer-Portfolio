@@ -1,0 +1,430 @@
+---
+// The Player's character card, built from the user's trading-card mock (Celestial Frost theme):
+// an ornate silver frame over an aura, the portrait, and every slot filled with real text.
+// The back (the mock's crown medallion) only shows while the card turns; at rest the front faces the reader.
+import "../../styles/character-card.css";
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  name: string;
+  handle: string;
+  className: string;
+  rank: string;
+  /** Total XP from cleared quests, shown on the card as Power. */
+  xp: number;
+  quests: number;
+  skills: number;
+  abilities: readonly { tag: string; name: string; text: string }[];
+  title: { name: string; award: string };
+  status: string;
+  origin: string;
+  portrait: ImageMetadata;
+  /** URL of the dizzy loop shown after a big spin (a transparent animated WebP); optional. */
+  dizzy?: string;
+  headingLevel?: 2 | 3;
+  /** The name heading's id; pass one per card if a page shows more than one. */
+  id?: string;
+}
+
+const { name, handle, className, rank, xp, quests, skills, abilities, title, status, origin, portrait, dizzy, headingLevel = 2, id = "cc-name" } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+---
+
+<article class="char-card" aria-labelledby={id} data-dizzy-src={dizzy}>
+  <div class="cc-inner">
+    <div class="cc-glow" aria-hidden="true"></div>
+    <div class="cc-glow cc-glow-hot" aria-hidden="true"></div>
+    <div class="cc-front">
+      <div class="cc-texture"></div>
+
+      <svg class="cc-aura" viewBox="0 0 500 700" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="cc-aura-core" cx="50%" cy="38%" r="52%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35" />
+            <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.65" />
+            <stop offset="72%" stop-color="#1b5b77" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#03070e" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="cc-aura-wing" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+            <stop offset="45%" stop-color="#98ddfb" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#1b5b77" stop-opacity="0.25" />
+          </linearGradient>
+          <filter id="cc-aura-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        <circle cx="250" cy="255" r="220" fill="url(#cc-aura-core)" />
+        <g filter="url(#cc-aura-glow)" opacity="0.82" fill="none" stroke="url(#cc-aura-wing)">
+          <path d="M250 48 C185 52, 118 96, 86 168 C62 222, 68 286, 98 332 C76 286, 86 226, 116 178 C142 136, 188 94, 250 86 C312 94, 358 136, 384 178 C414 226, 424 286, 402 332 C432 286, 438 222, 414 168 C382 96, 315 52, 250 48 Z" stroke-width="4" />
+          <path d="M74 225 L36 196 L68 202 L48 164 L88 178 L72 132 L114 152 L110 104 L148 128" stroke-width="2.6" stroke-linejoin="round" />
+          <path d="M426 225 L464 196 L432 202 L452 164 L412 178 L428 132 L386 152 L390 104 L352 128" stroke-width="2.6" stroke-linejoin="round" />
+          <circle cx="250" cy="235" r="158" stroke-width="1.2" stroke-dasharray="10 6 3 6" opacity="0.55" />
+          <circle cx="250" cy="235" r="144" stroke="#ffffff" stroke-width="0.8" opacity="0.35" />
+        </g>
+      </svg>
+
+      <div class="cc-art">
+        <Image class="cc-portrait" src={portrait} alt={name} widths={[320, 640]} sizes="(min-width: 1024px) 20rem, 18rem" loading="eager" fetchpriority="high" />
+      </div>
+      <div class="cc-atmosphere"></div>
+
+      <svg class="cc-frame" viewBox="0 0 500 700" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="cc-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="22%" stop-color="#cbd5e1" />
+            <stop offset="48%" stop-color="#f8fafc" />
+            <stop offset="72%" stop-color="#64748b" />
+            <stop offset="100%" stop-color="#e2e8f0" />
+          </linearGradient>
+          <linearGradient id="cc-metal-v" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="28%" stop-color="#94a3b8" />
+            <stop offset="55%" stop-color="#f1f5f9" />
+            <stop offset="82%" stop-color="#475569" />
+            <stop offset="100%" stop-color="#e2e8f0" />
+          </linearGradient>
+          <linearGradient id="cc-obsidian" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#171226" />
+            <stop offset="50%" stop-color="#07050d" />
+            <stop offset="100%" stop-color="#140f24" />
+          </linearGradient>
+          <linearGradient id="cc-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#98ddfb" />
+            <stop offset="50%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#1b5b77" />
+          </linearGradient>
+          <radialGradient id="cc-gem" cx="38%" cy="32%" r="65%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="35%" stop-color="#98ddfb" />
+            <stop offset="75%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#1b5b77" />
+          </radialGradient>
+          <filter id="cc-frame-glow" x="-15%" y="-15%" width="130%" height="130%">
+            <feGaussianBlur stdDeviation="2.5" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <filter id="cc-shadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.92" />
+          </filter>
+        </defs>
+
+        <!-- Outer bevel and the double border -->
+        <path d="M 28 6 L 472 6 Q 494 6 494 28 L 494 672 Q 494 694 472 694 L 28 694 Q 6 694 6 672 L 6 28 Q 6 6 28 6 Z M 24 22 L 24 678 L 476 678 L 476 22 Z" fill="url(#cc-obsidian)" fill-rule="evenodd" opacity="0.92" />
+        <rect x="4" y="4" width="492" height="692" rx="18" ry="18" fill="none" stroke="url(#cc-metal)" stroke-width="2.4" />
+        <rect x="9" y="9" width="482" height="682" rx="14" ry="14" fill="none" stroke="url(#cc-accent)" stroke-width="2.2" filter="url(#cc-frame-glow)" />
+        <path d="M 48 16 L 214 16 L 250 28 L 286 16 L 452 16 L 484 48 L 484 648 L 452 684 L 48 684 L 16 648 L 16 48 Z" fill="none" stroke="url(#cc-metal-v)" stroke-width="1.3" opacity="0.88" />
+
+        <!-- Top corners -->
+        <g id="cc-corner-top" filter="url(#cc-shadow)">
+          <path d="M 6 120 L 6 28 Q 6 6 28 6 L 166 6 C 122 14, 78 36, 48 76 C 28 102, 16 140, 12 182 L 6 120 Z" fill="url(#cc-obsidian)" stroke="url(#cc-metal)" stroke-width="1.8" />
+          <path d="M 14 156 C 18 104, 44 52, 92 26 C 118 12, 148 10, 178 14 C 142 22, 114 34, 88 58 C 60 84, 38 120, 26 164 Z" fill="url(#cc-metal)" opacity="0.95" />
+          <path d="M 28 118 C 44 74, 78 42, 126 24 C 102 42, 74 68, 56 102 C 44 126, 36 150, 34 176" fill="none" stroke="url(#cc-accent)" stroke-width="2.2" filter="url(#cc-frame-glow)" />
+          <path d="M 82 28 C 94 46, 114 48, 130 34 C 116 54, 92 60, 74 44 Z" fill="#ffffff" stroke="#080612" stroke-width="1" />
+          <path d="M 38 78 C 56 90, 58 110, 42 126 C 64 114, 72 90, 56 72 Z" fill="url(#cc-metal)" stroke="#080612" stroke-width="1" />
+          <path d="M 12 184 L 26 162 L 18 206 L 10 198 Z" fill="url(#cc-metal)" />
+        </g>
+        <use href="#cc-corner-top" transform="translate(500,0) scale(-1,1)" />
+
+        <!-- Top crown and gem -->
+        <g filter="url(#cc-shadow)">
+          <path d="M 164 10 C 194 8, 224 14, 250 34 C 276 14, 306 8, 336 10 C 308 18, 282 28, 250 48 C 218 28, 192 18, 164 10 Z" fill="url(#cc-obsidian)" stroke="url(#cc-metal)" stroke-width="1.7" />
+          <path d="M 188 12 C 212 16, 232 24, 250 38 C 268 24, 288 16, 312 12" fill="none" stroke="url(#cc-accent)" stroke-width="2" filter="url(#cc-frame-glow)" />
+          <path d="M 226 14 L 210 26 L 234 24 Z" fill="url(#cc-metal)" />
+          <path d="M 274 14 L 290 26 L 266 24 Z" fill="url(#cc-metal)" />
+          <polygon points="250,4 265,20 250,38 235,20" fill="url(#cc-obsidian)" stroke="url(#cc-metal)" stroke-width="1.8" />
+          <polygon points="250,8 260,20 250,33 240,20" fill="url(#cc-gem)" filter="url(#cc-frame-glow)" />
+          <polygon points="250,8 255,18 250,21 245,18" fill="#ffffff" opacity="0.85" />
+        </g>
+
+        <!-- Side pillars -->
+        <g id="cc-pillar" filter="url(#cc-shadow)">
+          <path d="M 6 210 L 22 224 L 22 476 L 6 490 Z" fill="url(#cc-obsidian)" stroke="url(#cc-metal-v)" stroke-width="1.5" />
+          <line x1="14" y1="226" x2="14" y2="474" stroke="url(#cc-accent)" stroke-width="1.8" filter="url(#cc-frame-glow)" />
+          <polygon points="14,244 20,256 14,268 8,256" fill="url(#cc-metal)" stroke="#07050d" stroke-width="0.9" />
+          <polygon points="14,338 22,352 14,366 6,352" fill="url(#cc-gem)" stroke="#ffffff" stroke-width="1" />
+          <polygon points="14,432 20,444 14,456 8,444" fill="url(#cc-metal)" stroke="#07050d" stroke-width="0.9" />
+          <path d="M 22 318 C 36 330, 36 342, 46 352 C 36 362, 36 374, 22 386 C 28 368, 28 336, 22 318 Z" fill="url(#cc-obsidian)" stroke="url(#cc-metal)" stroke-width="1.4" />
+          <path d="M 24 334 L 38 352 L 24 370" fill="none" stroke="url(#cc-accent)" stroke-width="1.6" />
+          <path d="M 22 228 C 34 236, 36 250, 26 264 C 32 250, 28 242, 22 238 Z" fill="url(#cc-metal)" />
+          <path d="M 22 472 C 34 464, 36 450, 26 436 C 32 450, 28 458, 22 462 Z" fill="url(#cc-metal)" />
+        </g>
+        <use href="#cc-pillar" transform="translate(500,0) scale(-1,1)" />
+
+        <text class="cc-rail-text" x="489" y="350" text-anchor="middle" transform="rotate(-90 489 350)">ZEST SYSTEM • PLAYER RECORD</text>
+
+        <!-- Bottom corners -->
+        <g id="cc-corner-bottom" filter="url(#cc-shadow)">
+          <path d="M 6 520 L 6 672 Q 6 694 28 694 L 204 694 C 154 688, 102 678, 62 648 C 32 624, 16 574, 12 520 Z" fill="url(#cc-obsidian)" stroke="url(#cc-metal)" stroke-width="1.8" />
+          <path d="M 14 554 C 18 606, 42 652, 96 676 C 128 688, 164 690, 198 688 C 152 680, 114 666, 82 642 C 50 618, 28 584, 22 544 Z" fill="url(#cc-metal)" opacity="0.92" />
+          <path d="M 22 576 C 36 622, 74 662, 138 680" fill="none" stroke="url(#cc-accent)" stroke-width="2.4" filter="url(#cc-frame-glow)" />
+          <path d="M 12 532 C 26 516, 36 532, 30 558 C 40 538, 42 512, 20 496 Z" fill="url(#cc-metal)" stroke="#07050d" stroke-width="1" />
+          <path d="M 112 688 C 126 670, 148 672, 166 686 C 148 662, 124 660, 104 676 Z" fill="#ffffff" stroke="#07050d" stroke-width="1" />
+        </g>
+        <use href="#cc-corner-bottom" transform="translate(500,0) scale(-1,1)" />
+
+        <!-- Bottom finial -->
+        <g filter="url(#cc-shadow)">
+          <path d="M 196 692 L 250 676 L 304 692 L 250 696 Z" fill="url(#cc-obsidian)" stroke="url(#cc-metal)" stroke-width="1.5" />
+          <polygon points="250,679 258,688 250,695 242,688" fill="url(#cc-gem)" stroke="#ffffff" stroke-width="0.9" />
+        </g>
+
+        <!-- Claws around the orb -->
+        <g filter="url(#cc-shadow)">
+          <circle cx="456" cy="656" r="34" fill="none" stroke="url(#cc-metal)" stroke-width="1.8" stroke-dasharray="14 6 4 6" opacity="0.9" />
+          <path d="M 426 634 C 436 618, 464 612, 482 626 C 464 622, 444 626, 434 640 Z" fill="url(#cc-metal)" />
+          <path d="M 422 668 C 428 688, 452 696, 474 688 C 454 688, 436 680, 430 664 Z" fill="url(#cc-metal)" />
+        </g>
+      </svg>
+
+      <div class="cc-foil"></div>
+
+      <div class="cc-ui">
+        <div class="cc-top">
+          <p class="cc-hex">
+            <svg viewBox="0 0 80 90" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="cc-hex-outer" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="50%" stop-color="#94a3b8" />
+                  <stop offset="100%" stop-color="#e2e8f0" />
+                </linearGradient>
+                <!-- A step deeper than the mock's bright frost, so RANK and SSS pass contrast (5:1 and up). -->
+                <linearGradient id="cc-hex-inner" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#0e6d99" />
+                  <stop offset="55%" stop-color="#0b5f86" />
+                  <stop offset="100%" stop-color="#082f49" />
+                </linearGradient>
+              </defs>
+              <polygon points="40,3 76,23 76,67 40,87 4,67 4,23" fill="#090612" stroke="url(#cc-hex-outer)" stroke-width="3.2" />
+              <polygon points="40,9 70,26 70,64 40,81 10,64 10,26" fill="url(#cc-hex-inner)" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" />
+            </svg>
+            <span class="cc-hex-label">Rank</span>
+            <span class="sr-only">{rank}</span>
+            <span class="cc-hex-value" aria-hidden="true">{[...rank].map((l) => <span>{l}</span>)}</span>
+          </p>
+          <p class="cc-crest">Player</p>
+        </div>
+
+        <div class="cc-lower">
+          <div class="cc-identity">
+            <svg class="cc-name-sigil" viewBox="0 0 100 80" aria-hidden="true" focusable="false">
+              <polygon points="50,6 92,72 8,72" fill="rgba(12,8,24,0.75)" stroke="url(#cc-metal)" stroke-width="2.5" />
+              <polygon points="50,18 80,66 20,66" fill="none" stroke="url(#cc-accent)" stroke-width="1.8" />
+            </svg>
+            <Heading id={id} class="cc-title" translate="no">{name}</Heading>
+            <p class="cc-class-bar">
+              <span class="cc-class">{className}</span>
+              <span class="cc-sep" aria-hidden="true"></span>
+              <span class="cc-handle" translate="no">{handle}</span>
+            </p>
+          </div>
+
+          <div class="cc-panel">
+            <p class="cc-panel-head">
+              <span class="cc-tag">Award</span>
+              <span class="cc-head-main">
+                <span class="cc-head-name">{title.name}</span>
+                <span class="cc-head-sub">{title.award}</span>
+              </span>
+            </p>
+            {
+              abilities.length > 0 && (
+                <dl class="cc-abilities">
+                  {abilities.map((a) => (
+                    <div>
+                      <dt>
+                        <span class="cc-pill" data-tag={a.tag.toLowerCase()}>{a.tag}</span> {a.name}:
+                      </dt>
+                      <dd>{a.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )
+            }
+            <p class="cc-status"><span class="cc-mini-tag">Status</span> {status}</p>
+          </div>
+
+          <div class="cc-stats">
+            <div class="cc-stats-left">
+              <div class="cc-numbers">
+                <p class="cc-power"><span class="cc-power-val">{xp.toLocaleString("en-US")}</span> <span class="cc-power-lbl">Power</span></p>
+                <p class="cc-sub-pair">
+                  <span class="cc-mini"><span class="cc-mini-lbl">Quests</span> <span class="cc-mini-val">{quests}</span></span>
+                  <span class="cc-mini"><span class="cc-mini-lbl">Skills</span> <span class="cc-mini-val">{skills}</span></span>
+                </p>
+              </div>
+              <p class="cc-serial">{origin}</p>
+            </div>
+            <div class="cc-orb" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2L13.5 2Z" /></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cc-back" aria-hidden="true">
+      <svg class="cc-back-art" viewBox="0 0 500 700" focusable="false">
+        <defs>
+          <linearGradient id="cc-b-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="25%" stop-color="#cbd5e1" />
+            <stop offset="52%" stop-color="#f8fafc" />
+            <stop offset="78%" stop-color="#64748b" />
+            <stop offset="100%" stop-color="#e2e8f0" />
+          </linearGradient>
+          <linearGradient id="cc-b-metal-v" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="30%" stop-color="#94a3b8" />
+            <stop offset="55%" stop-color="#f1f5f9" />
+            <stop offset="85%" stop-color="#475569" />
+            <stop offset="100%" stop-color="#e2e8f0" />
+          </linearGradient>
+          <linearGradient id="cc-b-obsidian" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#19132b" />
+            <stop offset="50%" stop-color="#06040c" />
+            <stop offset="100%" stop-color="#140e24" />
+          </linearGradient>
+          <linearGradient id="cc-b-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#98ddfb" />
+            <stop offset="50%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#1b5b77" />
+          </linearGradient>
+          <radialGradient id="cc-b-core" cx="50%" cy="50%" r="52%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32" />
+            <stop offset="34%" stop-color="#38bdf8" stop-opacity="0.58" />
+            <stop offset="72%" stop-color="#1b5b77" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#03070e" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="cc-b-gem" cx="38%" cy="32%" r="65%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="35%" stop-color="#98ddfb" />
+            <stop offset="75%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#1b5b77" />
+          </radialGradient>
+          <pattern id="cc-b-lattice" width="28" height="28" patternUnits="userSpaceOnUse">
+            <path d="M 14 0 L 28 14 L 14 28 L 0 14 Z" fill="none" stroke="#ffffff" stroke-opacity="0.065" stroke-width="0.9" />
+            <circle cx="14" cy="14" r="1.4" fill="#ffffff" fill-opacity="0.09" />
+          </pattern>
+          <filter id="cc-b-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <filter id="cc-b-shadow" x="-12%" y="-12%" width="124%" height="124%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.92" />
+          </filter>
+        </defs>
+
+        <!-- Lattice, core glow and the vortex rings -->
+        <rect x="0" y="0" width="500" height="700" fill="url(#cc-b-lattice)" />
+        <circle cx="250" cy="350" r="245" fill="url(#cc-b-core)" />
+        <g fill="none">
+          <circle cx="250" cy="350" r="215" stroke="url(#cc-b-accent)" stroke-width="1.6" stroke-dasharray="28 12" />
+          <circle cx="250" cy="350" r="182" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="18 10" opacity="0.5" />
+          <circle cx="250" cy="350" r="148" stroke="url(#cc-b-accent)" stroke-width="1.4" stroke-dasharray="8 8" />
+          <path d="M 250 120 C 330 160, 410 250, 380 350 C 350 450, 170 480, 120 350 C 90 250, 170 160, 250 120 Z" stroke="url(#cc-b-accent)" stroke-width="1.5" opacity="0.6" />
+        </g>
+
+        <!-- Spires and ribbons on the vertical axis -->
+        <g filter="url(#cc-b-shadow)">
+          <path d="M 250 76 L 274 148 L 258 170 L 250 132 L 242 170 L 226 148 Z" fill="url(#cc-b-metal)" stroke="#07050d" stroke-width="1.2" />
+          <path d="M 250 624 L 274 552 L 258 530 L 250 568 L 242 530 L 226 552 Z" fill="url(#cc-b-metal)" stroke="#07050d" stroke-width="1.2" />
+          <path d="M 250 108 C 204 128, 174 176, 178 228 C 194 188, 218 158, 250 144 C 282 158, 306 188, 322 228 C 326 176, 296 128, 250 108 Z" fill="url(#cc-b-obsidian)" stroke="url(#cc-b-metal)" stroke-width="1.5" />
+          <path d="M 250 592 C 204 572, 174 524, 178 472 C 194 512, 218 542, 250 556 C 282 542, 306 512, 322 472 C 326 524, 296 572, 250 592 Z" fill="url(#cc-b-obsidian)" stroke="url(#cc-b-metal)" stroke-width="1.5" />
+          <g fill="none" stroke="url(#cc-b-accent)" stroke-width="2" filter="url(#cc-b-glow)">
+            <path d="M 250 118 C 216 138, 194 174, 190 212" />
+            <path d="M 250 118 C 284 138, 306 174, 310 212" />
+            <path d="M 250 582 C 216 562, 194 526, 190 488" />
+            <path d="M 250 582 C 284 562, 306 526, 310 488" />
+          </g>
+        </g>
+
+        <!-- The medallion -->
+        <g filter="url(#cc-b-shadow)">
+          <polygon points="250,174 264,232 250,244 236,232" fill="url(#cc-b-metal)" stroke="#07050d" stroke-width="1" />
+          <polygon points="250,526 264,468 250,456 236,468" fill="url(#cc-b-metal)" stroke="#07050d" stroke-width="1" />
+          <polygon points="82,350 140,336 152,350 140,364" fill="url(#cc-b-metal)" stroke="#07050d" stroke-width="1" />
+          <polygon points="418,350 360,336 348,350 360,364" fill="url(#cc-b-metal)" stroke="#07050d" stroke-width="1" />
+          <circle cx="250" cy="350" r="134" fill="url(#cc-b-obsidian)" stroke="url(#cc-b-metal)" stroke-width="3.2" />
+          <circle cx="250" cy="350" r="126" fill="none" stroke="url(#cc-b-accent)" stroke-width="2.4" filter="url(#cc-b-glow)" />
+          <circle cx="250" cy="350" r="114" fill="none" stroke="url(#cc-b-metal)" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.85" />
+          <circle cx="250" cy="350" r="98" fill="url(#cc-b-obsidian)" stroke="url(#cc-b-metal)" stroke-width="1.8" />
+          <circle cx="250" cy="350" r="92" fill="url(#cc-b-core)" opacity="0.85" />
+        </g>
+
+        <!-- The crown crest -->
+        <g filter="url(#cc-b-glow)">
+          <path d="M 184 388 L 194 316 L 226 348 L 250 294 L 274 348 L 306 316 L 316 388 Z" fill="url(#cc-b-obsidian)" stroke="url(#cc-b-metal)" stroke-width="2.4" stroke-linejoin="round" />
+          <path d="M 196 380 L 204 330 L 228 356 L 250 310 L 272 356 L 296 330 L 304 380 Z" fill="url(#cc-b-gem)" opacity="0.82" />
+          <rect x="184" y="392" width="132" height="14" rx="4" fill="url(#cc-b-metal)" stroke="#07050d" stroke-width="1.2" />
+          <polygon points="250,272 258,284 250,296 242,284" fill="#ffffff" />
+        </g>
+
+        <!-- Title ribbon -->
+        <g filter="url(#cc-b-shadow)">
+          <polygon points="72,418 428,418 412,464 88,464" fill="url(#cc-b-obsidian)" stroke="url(#cc-b-metal)" stroke-width="2.2" />
+          <line x1="88" y1="424" x2="412" y2="424" stroke="url(#cc-b-accent)" stroke-width="1.6" />
+          <line x1="94" y1="458" x2="406" y2="458" stroke="url(#cc-b-accent)" stroke-width="1.6" />
+          <text class="cc-back-title" x="250" y="450" text-anchor="middle">ZEST SYSTEM</text>
+        </g>
+        <text class="cc-back-sub" x="250" y="490" text-anchor="middle">PLAYER RECORD</text>
+
+        <!-- The frame: bevel, double border and engraving -->
+        <path d="M 28 6 L 472 6 Q 494 6 494 28 L 494 672 Q 494 694 472 694 L 28 694 Q 6 694 6 672 L 6 28 Q 6 6 28 6 Z M 24 22 L 24 678 L 476 678 L 476 22 Z" fill="url(#cc-b-obsidian)" fill-rule="evenodd" opacity="0.94" />
+        <rect x="4" y="4" width="492" height="692" rx="18" ry="18" fill="none" stroke="url(#cc-b-metal)" stroke-width="2.4" />
+        <rect x="9" y="9" width="482" height="682" rx="14" ry="14" fill="none" stroke="url(#cc-b-accent)" stroke-width="2.2" filter="url(#cc-b-glow)" />
+        <path d="M 48 18 L 214 18 L 250 32 L 286 18 L 452 18 L 482 48 L 482 652 L 452 682 L 286 682 L 250 668 L 214 682 L 48 682 L 18 652 L 18 48 Z" fill="none" stroke="url(#cc-b-metal-v)" stroke-width="1.3" opacity="0.88" />
+
+        <!-- Four corners from one -->
+        <g id="cc-b-corner" filter="url(#cc-b-shadow)">
+          <path d="M 6 124 L 6 28 Q 6 6 28 6 L 164 6 C 120 14, 78 36, 48 76 C 28 102, 16 140, 12 182 L 6 124 Z" fill="url(#cc-b-obsidian)" stroke="url(#cc-b-metal)" stroke-width="1.8" />
+          <path d="M 14 156 C 18 104, 44 52, 92 26 C 118 12, 148 10, 176 14 C 140 22, 114 34, 88 58 C 60 84, 38 120, 26 164 Z" fill="url(#cc-b-metal)" opacity="0.95" />
+          <path d="M 28 118 C 44 74, 78 42, 126 24 C 102 42, 74 68, 56 102 C 44 126, 36 150, 34 176" fill="none" stroke="url(#cc-b-accent)" stroke-width="2.2" filter="url(#cc-b-glow)" />
+          <path d="M 82 28 C 94 46, 114 48, 130 34 C 116 54, 92 60, 74 44 Z" fill="#ffffff" stroke="#080612" stroke-width="1" />
+          <path d="M 38 78 C 56 90, 58 110, 42 126 C 64 114, 72 90, 56 72 Z" fill="url(#cc-b-metal)" stroke="#080612" stroke-width="1" />
+          <polygon points="32,32 42,40 32,48 22,40" fill="url(#cc-b-gem)" stroke="#ffffff" stroke-width="1" />
+        </g>
+        <use href="#cc-b-corner" transform="translate(500,0) scale(-1,1)" />
+        <use href="#cc-b-corner" transform="translate(0,700) scale(1,-1)" />
+        <use href="#cc-b-corner" transform="translate(500,700) scale(-1,-1)" />
+
+        <!-- Top and bottom crowns -->
+        <g id="cc-b-crown" filter="url(#cc-b-shadow)">
+          <path d="M 164 10 C 194 8, 224 14, 250 36 C 276 14, 306 8, 336 10 C 308 18, 282 28, 250 50 C 218 28, 192 18, 164 10 Z" fill="url(#cc-b-obsidian)" stroke="url(#cc-b-metal)" stroke-width="1.7" />
+          <path d="M 188 12 C 212 16, 232 24, 250 40 C 268 24, 288 16, 312 12" fill="none" stroke="url(#cc-b-accent)" stroke-width="2" filter="url(#cc-b-glow)" />
+          <polygon points="250,4 265,20 250,38 235,20" fill="url(#cc-b-obsidian)" stroke="url(#cc-b-metal)" stroke-width="1.8" />
+          <polygon points="250,8 260,20 250,33 240,20" fill="url(#cc-b-gem)" filter="url(#cc-b-glow)" />
+        </g>
+        <use href="#cc-b-crown" transform="translate(0,700) scale(1,-1)" />
+
+        <!-- Side pillars -->
+        <g id="cc-b-side" filter="url(#cc-b-shadow)">
+          <path d="M 6 210 L 22 224 L 22 476 L 6 490 Z" fill="url(#cc-b-obsidian)" stroke="url(#cc-b-metal-v)" stroke-width="1.5" />
+          <line x1="14" y1="226" x2="14" y2="474" stroke="url(#cc-b-accent)" stroke-width="1.8" filter="url(#cc-b-glow)" />
+          <polygon points="14,244 20,256 14,268 8,256" fill="url(#cc-b-metal)" stroke="#07050d" stroke-width="0.9" />
+          <polygon points="14,336 22,350 14,364 6,350" fill="url(#cc-b-gem)" stroke="#ffffff" stroke-width="1" />
+          <polygon points="14,432 20,444 14,456 8,444" fill="url(#cc-b-metal)" stroke="#07050d" stroke-width="0.9" />
+          <path d="M 22 316 C 36 328, 36 340, 46 350 C 36 360, 36 372, 22 384 C 28 366, 28 334, 22 316 Z" fill="url(#cc-b-obsidian)" stroke="url(#cc-b-metal)" stroke-width="1.4" />
+        </g>
+        <use href="#cc-b-side" transform="translate(500,0) scale(-1,1)" />
+
+        <text class="cc-back-foot" x="250" y="636" text-anchor="middle">PLAYER EDITION</text>
+      </svg>
+      <div class="cc-foil"></div>
+    </div>
+  </div>
+</article>
+
+<script>
+  import { initCardTilt } from "../../scripts/card-tilt";
+  import { initCardSpin } from "../../scripts/card-spin";
+  // astro:page-load fires on first load and after every ClientRouter navigation.
+  document.addEventListener("astro:page-load", () => {
+    initCardTilt();
+    initCardSpin();
+  });
+</script>

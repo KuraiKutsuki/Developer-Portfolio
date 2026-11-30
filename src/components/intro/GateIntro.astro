@@ -1,0 +1,155 @@
+---
+// The Zest gate intro: a guest reaches the gate to the Player's records and is asked to enter.
+// Shown once ever (localStorage), only with JavaScript; gate-intro.ts runs it. Place it first in
+// <main>, before the hero, so its inline script runs before anything below it can paint.
+import "../../styles/gate-intro.css";
+import ZestWindow from "../zest/ZestWindow.astro";
+import ZestLine from "../zest/ZestLine.astro";
+import Keyword from "../zest/Keyword.astro";
+import { gateBolts, rng, strikePath, toPath, type Pt } from "../../lib/lightning";
+import { zest } from "../../data/zest";
+
+const q = zest.gateQuestion;
+
+// Big lightning for the refusal: forked bolts across the whole screen, several straight over the
+// window. viewBox 1000 × 600 stretched over the viewport. Seeded, so every build draws the same art.
+const rand = rng(20261129);
+const strikes = (
+  [
+    [[470, 0], [560, 360], 0],
+    [[0, 190], [430, 330], 45],
+    [[1000, 420], [580, 270], 110],
+    [[250, 600], [480, 360], 175],
+    [[700, 0], [880, 280], 240],
+    [[90, 20], [330, 210], 310],
+    [[1000, 90], [690, 240], 365],
+    [[640, 600], [560, 330], 420],
+  ] as [Pt, Pt, number][]
+).map(([a, b, delay]) => {
+  const main = strikePath(rand, a, b, 120, 6);
+  let d = toPath(main);
+  // Three forks leave from points along the main bolt, angled off its direction.
+  for (let i = 0; i < 3; i++) {
+    const [fx, fy] = main[Math.floor(main.length * (0.3 + rand() * 0.4))];
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + (rand() < 0.5 ? -1 : 1) * (0.35 + rand() * 0.4);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) * (0.35 + rand() * 0.2);
+    d += toPath(strikePath(rand, [fx, fy], [fx + Math.cos(ang) * len, fy + Math.sin(ang) * len], 60, 5));
+  }
+  return { d, delay };
+});
+
+// The gate's own lightning: dark red and blue bolts crackling around and across the vortex while it
+// is open. Its own seed, so the refusal art above stays as approved.
+const gateLightning = gateBolts(rng(20261201), 10);
+
+// Glitch tearing over the window only (flash safety: the screen around it stays calm): thin
+// streaks and striped pixel blocks, each shown for one or two 70ms steps. The references' exact
+// glitch colors, an exception to the palette for this glitch only (DESIGN.md).
+const glitchColors = ["#00ffff", "#ff33dd", "#ffff00", "#fff"];
+const tears = Array.from({ length: 30 }, (_, i) => {
+  const block = i % 4 === 0;
+  const width = block ? 3 + rand() * 8 : 10 + rand() * 45;
+  return {
+    block,
+    style: [
+      `top:${(rand() * 97).toFixed(1)}%`,
+      `height:${block ? 10 + Math.round(rand() * 14) : 2 + Math.round(rand() * 9)}px`,
+      `width:${width.toFixed(1)}%`,
+      `left:${(rand() * (100 - width)).toFixed(1)}%`,
+      `--c:${glitchColors[Math.floor(rand() * glitchColors.length)]}`,
+      `--shift:${Math.round((rand() - 0.5) * 60)}px`,
+      `--delay:${Math.floor(rand() * 7) * 70}ms`,
+      `--dur:${(1 + Math.floor(rand() * 2)) * 70}ms`,
+    ].join(";"),
+  };
+});
+---
+
+{/* Runs before anything below it paints, so the intro covers the page without a flash. No JS, no
+    intro. If gate-intro.ts never takes over (it marks the gate ready), the page shows after 4s. */}
+<script is:inline data-astro-rerun>
+  (() => {
+    const root = document.documentElement;
+    try {
+      if (localStorage.getItem("zest-intro-seen")) return;
+    } catch {
+      return;
+    }
+    root.dataset.intro = "on";
+    setTimeout(() => {
+      if (root.dataset.intro === "on" && document.getElementById("zg")?.dataset.ready === undefined) delete root.dataset.intro;
+    }, 4000);
+  })();
+</script>
+
+<div class="zg" id="zg" role="dialog" aria-modal="true" aria-labelledby="zg-title-title" aria-describedby="zg-question">
+  <canvas class="zg-gate" aria-hidden="true"></canvas>
+  {/* Sized to the gate's rim and zoomed with it by gate-intro.ts; each bolt strikes once, in turn. */}
+  <div class="zg-gbolts" aria-hidden="true">
+    {
+      gateLightning.map((b) => (
+        <svg class={`zg-gbolt zg-gbolt-${b.tone}`} viewBox="-50 -50 100 100" style={`--at:${b.at}`}>
+          <path class="zg-gbolt-aura" d={b.d} />
+          <path class="zg-gbolt-edge" d={b.d} />
+          <path class="zg-gbolt-core" d={b.d} />
+        </svg>
+      ))
+    }
+  </div>
+  <button type="button" class="zg-skip">Skip intro</button>
+
+  <div class="zg-stage">
+    <span class="zg-crt-line" aria-hidden="true"></span>
+    <ZestWindow title="Notification" icon="notice" id="zg-title" class="zg-window">
+      <div class="zg-ask">
+        <p class="zg-mobile-note font-mono text-sm leading-relaxed text-muted" data-mobile-only>{zest.mobileNotice}</p>
+        <div id="zg-question">
+          <ZestLine>{q.before}<Keyword kind="system">{q.guest}</Keyword>{q.middle}<Keyword kind="player">{q.player}</Keyword>{q.after}</ZestLine>
+        </div>
+        <div class="zg-actions">
+          <button type="button" class="zg-btn zg-yes">Yes</button>
+          <button type="button" class="zg-btn zg-no">No</button>
+        </div>
+        <fieldset class="zg-motion" data-mobile-only>
+          <legend class="sr-only">Motion</legend>
+          <span aria-hidden="true">Motion:</span>
+          <label><input type="radio" name="zg-motion" value="full" /> Full</label>
+          <label><input type="radio" name="zg-motion" value="reduced" checked /> Reduced</label>
+          <label><input type="radio" name="zg-motion" value="off" /> Off</label>
+        </fieldset>
+      </div>
+      {/* Filled only while refusing, so screen readers hear it once. */}
+      <div class="zg-error" role="alert"></div>
+    </ZestWindow>
+    <div class="zg-tears" aria-hidden="true">
+      {tears.map((t) => <span class:list={["zg-tear", t.block && "zg-tear-block"]} style={t.style} />)}
+    </div>
+  </div>
+
+  {/* Refusal lightning over the whole screen, window included. */}
+  <div class="zg-fx" aria-hidden="true">
+    {
+      strikes.map((s) => (
+        <svg class="zg-bolt" viewBox="0 0 1000 600" preserveAspectRatio="none" style={`--delay:${s.delay}ms`}>
+          <path class="zg-bolt-glow" d={s.d} />
+          <path class="zg-bolt-core" d={s.d} />
+        </svg>
+      ))
+    }
+  </div>
+
+  <template class="zg-error-tpl">
+    <svg class="zg-warn" viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+      <circle class="zg-warn-ring" cx="40" cy="40" r="37" />
+      <path d="M40 17 63 57H17Z" />
+      <path class="zg-warn-mark" d="M37.75 29h4.5l-.8 15h-2.9zM37.9 47.5h4.2v4.2h-4.2z" />
+    </svg>
+    <p class="zg-error-line font-mono leading-relaxed">{zest.gateError}</p>
+  </template>
+</div>
+
+<script>
+  import { initGateIntro } from "../../scripts/gate-intro";
+  // astro:page-load fires on first load and after every ClientRouter navigation.
+  document.addEventListener("astro:page-load", initGateIntro);
+</script>

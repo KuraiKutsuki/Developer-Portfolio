@@ -1,0 +1,11 @@
+---
+import "../../styles/zest-window.css";
+
+interface Props {
+  kind: "player" | "growth" | "reward" | "penalty" | "system";
+}
+
+const { kind } = Astro.props;
+---
+
+<span class={`kw kw-${kind}`}><slot /></span>

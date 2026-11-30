@@ -1,0 +1,26 @@
+---
+import "../../styles/zest-window.css";
+import type { LevelProgress } from "../../lib/leveling";
+
+interface Props {
+  progress: LevelProgress;
+}
+
+const { xp, currentLevelXp, nextLevelXp, progress } = Astro.props.progress;
+const fmt = (n: number) => n.toLocaleString("en-US");
+---
+
+<div class="xp-bar">
+  <p class="font-mono text-xs tracking-[0.12em] tabular-nums">XP {fmt(xp)} / {fmt(nextLevelXp)}</p>
+  <div
+    class="xp-track"
+    role="progressbar"
+    aria-label="Experience to next level"
+    aria-valuemin="0"
+    aria-valuemax={nextLevelXp - currentLevelXp}
+    aria-valuenow={xp - currentLevelXp}
+    style={`--fill: ${(progress * 100).toFixed(1)}%`}
+  >
+    <span class="xp-fill"></span>
+  </div>
+</div>

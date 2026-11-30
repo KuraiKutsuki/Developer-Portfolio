@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Zest System: a stepped temple diamond on a cut-corner panel tile, holding the Player's tangerine Z. -->
+  <path d="M6 1H26L31 6V26L26 31H6L1 26V6Z" fill="#0B1424" stroke="#BFE0FF" stroke-opacity=".55" />
+  <path d="M14 3h4v3.6h3.6v3.6h3.6v3.6h3.6v4h-3.6v3.6h-3.6v3.6h-3.6v3.6h-4v-3.6h-3.6v-3.6h-3.6v-3.6h-3.6v-4h3.6v-3.6h3.6v-3.6h3.6Z" fill="none" stroke="#3D9BFF" stroke-width="2.2" />
+  <!-- The navy stroke under the Z keeps it apart from the diamond's lines. -->
+  <path d="M10.2 10.2H21.8L10.2 21.8H21.8" fill="none" stroke="#0B1424" stroke-width="5.4" stroke-linecap="square" />
+  <path d="M10.2 10.2H21.8L10.2 21.8H21.8" fill="none" stroke="#FF8C2E" stroke-width="3.1" stroke-linecap="square" />
+</svg>

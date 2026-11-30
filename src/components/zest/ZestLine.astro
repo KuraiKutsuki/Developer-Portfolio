@@ -1,0 +1,17 @@
+---
+import "../../styles/zest-window.css";
+
+interface Props {
+  /** The line, in square brackets. Or pass it as a slot, which may hold Keywords. */
+  text?: string;
+}
+
+const { text } = Astro.props;
+const html = text === undefined ? await Astro.slots.render("default") : undefined;
+// Screen readers get the whole line once; the typed copy is visual only (no aria-live).
+---
+
+<p class="zest-line font-mono text-sm leading-relaxed">
+  <span class="sr-only">{text ?? <Fragment set:html={html} />}</span>
+  <span aria-hidden="true" data-zest-type>{text ?? <Fragment set:html={html} />}</span>
+</p>

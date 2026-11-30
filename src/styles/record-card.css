@@ -1,0 +1,197 @@
+/* The light record card: the Player's records. Square corners, no glow; Zest's dark windows keep
+   the cut corners, the switch-on and the glow. Plain CSS, unlayered, so it wins over utilities. */
+
+.record-card {
+  /* Bright colors fail on this light surface, so everything inside switches to its -ink variant. */
+  --focus-ring: var(--color-link-ink);
+  --xp-fill: var(--color-player-ink);
+  --xp-track: var(--color-card-edge);
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--color-card-edge);
+  background: linear-gradient(180deg, var(--color-card), #dee4ec);
+  color: var(--color-card-ink);
+  font-family: var(--font-body);
+  box-shadow:
+    0 2px 4px rgb(5 8 16 / 0.25),
+    0 22px 44px -20px rgb(5 8 16 / 0.65);
+}
+
+/* ---------- Title bar and hexagon badge ---------- */
+
+.rc-top {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 0.625rem 0;
+}
+
+.rc-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  background: linear-gradient(90deg, var(--color-card-edge), transparent);
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* The hexagon overlaps the left end of the bar. */
+.rc-top[data-badge] .rc-title {
+  margin-left: -0.625rem;
+  padding-left: 1.25rem;
+}
+
+.rc-hex {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.625rem;
+  height: 4rem;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--color-card-muted);
+  color: var(--color-card-ink);
+}
+
+/* The inner light hexagon: a 3px rim of the outer one shows around it. */
+.rc-hex::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  clip-path: inherit;
+  background: var(--color-card);
+}
+
+.rc-hex > * {
+  position: relative;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* ---------- Body and foot ---------- */
+
+.rc-body {
+  flex: 1;
+  padding: 1rem 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.rc-body > * + * {
+  margin-top: 0.75rem;
+}
+
+.rc-foot {
+  padding: 0.875rem;
+  background: var(--color-card-foot);
+  color: var(--color-card-foot-ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.rc-foot-label {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* ---------- Keywords on the light surface ---------- */
+
+.record-card .kw-player { color: var(--color-player-ink); }
+.record-card .kw-growth { color: var(--color-growth-ink); }
+.record-card .kw-reward { color: var(--color-reward-ink); }
+.record-card .kw-system { color: var(--color-link-ink); }
+
+/* The foot is darker (card-foot #5E6579), so its keywords are light tints of the bright colors.
+   Each passes 4.5:1 on card-foot: growth #C5F5DA 4.83, reward #FFE482 4.61, player #FFE2CB 4.70,
+   system #D8EBFF 4.77. (The mockup's #7FF0B8 was only 4.17.) */
+.record-card .rc-foot .kw-growth { color: #c5f5da; }
+.record-card .rc-foot .kw-reward { color: #ffe482; }
+.record-card .rc-foot .kw-player { color: #ffe2cb; }
+.record-card .rc-foot .kw-system { color: #d8ebff; }
+
+/* ---------- Rank badge ---------- */
+
+/* A bare true-italic letter in its tier color, then the rank's XP. No plate, the same mark as the
+   quest card's, only smaller. */
+.rank-badge {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+/* Each rank has its own color, climbing the rarity ladder players know: grey, green, blue, purple,
+   gold. --tier is for dark surfaces, --tier-ink for light cards. */
+.rank-badge[data-rank="E"],
+.rank-badge[data-rank="D"] { --tier: var(--color-muted); --tier-ink: var(--color-card-muted); }
+.rank-badge[data-rank="C"] { --tier: var(--color-growth); --tier-ink: var(--color-growth-ink); }
+.rank-badge[data-rank="B"] { --tier: var(--color-system); --tier-ink: var(--color-link-ink); }
+.rank-badge[data-rank="A"] { --tier: var(--color-violet); --tier-ink: var(--color-violet-ink); }
+.rank-badge[data-rank="S"] { --tier: var(--color-reward); --tier-ink: var(--color-reward-ink); }
+
+.rb-visual {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.rb-letter {
+  /* A fixed box, so a column of ranks lines up whatever the letter's width; the end padding is the
+     italic's overhang. */
+  flex: none;
+  min-width: 1em;
+  padding-inline-end: 0.12em;
+  color: var(--tier-ink);
+  font-size: 1.75em;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.rb-xp {
+  color: var(--rank-xp-color, var(--color-card-muted));
+  font-family: var(--font-display);
+  /* Small and light, so the letter carries the rank and the XP reads as its caption. */
+  font-size: 0.75em; /* ~11px, the floor for a readable caption */
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  /* A list of ranks sets --rb-xp-width: 4.6em (room for "1,000 XP") so its plates line up. */
+  min-width: var(--rb-xp-width, 0);
+  text-align: end;
+}
+
+/* ---------- Motion: only once JS has marked the card, only when motion is welcome ---------- */
+
+/* screen: a card that never scrolled into view must still print. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Cards fade and rise in; the TV switch-on is Zest's alone. Fill is "backwards" only, so
+     nothing lingers on the card once it has arrived. */
+  .record-card[data-motion="ready"]:not([data-entered]) {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+
+  .record-card[data-motion="ready"][data-entered] {
+    animation: rc-rise 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
+@keyframes rc-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}

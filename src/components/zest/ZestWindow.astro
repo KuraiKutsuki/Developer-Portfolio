@@ -1,0 +1,198 @@
+---
+import "../../styles/zest-window.css";
+import { bolt, rng, scratches, shards, wander } from "../../lib/lightning";
+import Sigil from "./Sigil.astro";
+
+type Tone = "system" | "player" | "growth" | "reward" | "penalty";
+
+interface Props {
+  title?: string;
+  /** "auto" shows the tone's icon on a titled window; "notice" always shows the "!" mark. */
+  icon?: "auto" | "notice" | "none";
+  headingLevel?: 1 | 2 | 3;
+  tone?: Tone;
+  event?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const { title, icon = "auto", headingLevel = 2, tone = "system", event = false, id, class: className } = Astro.props;
+
+// Titled windows are popups (Zest messages) and sit in a glowing housing.
+// Untitled windows (the home page's Zest strip) are slim, plain containers, not labelled regions.
+const Root = title ? "section" : "div";
+const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
+const headingId = title ? `${id ?? `zw-${crypto.randomUUID().slice(0, 8)}`}-title` : undefined;
+
+// Icon glyphs, drawn inside a ring. Our own simple marks, one per tone.
+const glyphs: Record<"notice" | Exclude<Tone, "system">, { d: string; fill?: boolean }[]> = {
+  notice: [{ d: "M14 7.5v8.75" }, { d: "M12.875 18.75h2.25V21h-2.25z", fill: true }],
+  player: [{ d: "M14 7.75a3.25 3.25 0 1 1 0 6.5a3.25 3.25 0 1 1 0-6.5z" }, { d: "M8.25 21c.9-3 3.1-4.6 5.75-4.6s4.85 1.6 5.75 4.6" }],
+  growth: [{ d: "M14 20.5V8" }, { d: "M9.25 12.75 14 8l4.75 4.75" }],
+  reward: [{ d: "M14 7.25l1.9 4.85 4.85 1.9-4.85 1.9L14 20.75l-1.9-4.85L7.25 14l4.85-1.9z", fill: true }],
+  penalty: [{ d: "M9.75 9.75l8.5 8.5M18.25 9.75l-8.5 8.5" }],
+};
+const iconName = icon === "none" ? undefined : icon === "notice" || tone === "system" ? "notice" : tone;
+
+// Popup line art: short lightning bolts at random places and angles in the rails, wandering energy
+// lines and scratch lines across the bay. Sparks are small lightning strikes that flash at random moments.
+const rand = rng(Math.floor(Math.random() * 2 ** 31));
+const between = (a: number, b: number) => a + rand() * (b - a);
+// Arrival: each spark flashes once, all done within ~4.5s. Hover: each repeats on its own random cycle.
+const timing = () => `--delay:${between(0, 3.2).toFixed(2)}s;--period:${between(4, 7).toFixed(2)}s;--loop-delay:${between(0, 3).toFixed(2)}s`;
+
+/** The thin line inside each bar (viewBox 600 × 4): random segments with gaps, plus a few bright nodes. */
+const subLine = () => {
+  let line = "";
+  for (let x = between(6, 20); x < 590; ) {
+    const end = Math.min(594, x + between(20, 110));
+    line += `M${x.toFixed(1)} 2H${end.toFixed(1)}`;
+    x = end + between(4, 14);
+  }
+  let nodes = "";
+  for (let i = 0; i < 6; i++) {
+    const x = between(20, 580);
+    nodes += `M${x.toFixed(1)} 2h${between(3, 9).toFixed(1)}`;
+  }
+  return { line, nodes };
+};
+/** Bolts for one rail's neon bar (viewBox 600 × 14). The thin run only spans half the height: right
+    of the step (68%) on the top rail, left of it on the bottom rail, which is turned around. */
+const railRange = (top: boolean, x: number) => {
+  const thin = top ? x > 408 : x < 192;
+  return thin ? (top ? [1.5, 6.5] : [7.5, 12.5]) : [1.5, 12.5];
+};
+const rail = (top: boolean) => [
+  // A handful of short vertical zigzags across the rail's height.
+  ...Array.from({ length: 8 }, () => {
+    const x = between(16, 584);
+    const [lo, hi] = railRange(top, x);
+    return bolt(rand, x, lo, x + between(-7, 7), hi, 4, 2.5);
+  }),
+  // A few longer bolts at random angles.
+  ...Array.from({ length: 3 }, () => {
+    const x0 = between(14, 540);
+    const x1 = Math.min(588, x0 + between(25, 110));
+    const [lo, hi] = railRange(top, x1);
+    return bolt(rand, x0, between(lo, hi), x1, between(lo, hi), Math.max(3, Math.round((x1 - x0) / 7)), 1.6);
+  }),
+];
+
+/** A spark: a short zigzag strike from a random point, plus its bright strike point. In a rail it runs
+    along the bar; in the bay it strikes near a side edge, where the glass is cracked. */
+const spark = (rail?: "top" | "bottom") => {
+  const dir = rand() < 0.5 ? -1 : 1;
+  let x: number, y: number, ex: number, ey: number;
+  if (rail) {
+    x = between(30, 570);
+    const [lo, hi] = railRange(rail === "top", x);
+    y = between(lo, hi);
+    ex = x + dir * between(25, 60);
+    ey = between(lo, hi);
+  } else {
+    x = rand() < 0.5 ? between(4, 50) : between(350, 396);
+    y = between(20, 220);
+    const len = between(18, 40);
+    ex = x + dir * len * between(0.2, 0.6);
+    ey = y + (rand() < 0.5 ? -1 : 1) * len;
+  }
+  return { d: bolt(rand, x, y, ex, ey, Math.round(between(3, 6)), rail ? 3 : 6), dot: `M${x.toFixed(1)} ${y.toFixed(1)}h0`, style: timing() };
+};
+
+/** An energy line for the bay (viewBox 400 × 240): a random start, wandering in short turning steps. */
+const energyLine = () => wander(rand, between(0, 400), between(0, 240), Math.round(between(4, 13)), 8, 30, 0.75);
+
+const rails = title ? [true, false].map((top) => ({ bolts: rail(top), sub: subLine(), sparks: [0, 1].map(() => spark(top ? "top" : "bottom")) })) : [];
+// The bay stays faint so the magic circle leads: few scratches, a faint web of energy lines.
+const bayScratches = title ? scratches(rand, 400, 240, 22) : "";
+const energy = title ? Array.from({ length: 24 }, energyLine) : [];
+const baySparks = title ? [spark(), spark()] : [];
+
+// Cracked glass side edges (percent of the bay): four broken lines each side, and the bay cut
+// to the outermost line.
+const sides = title ? [...shards(rand, 0, 1, 4), ...shards(rand, 100, -1, 4)] : [];
+const toPoints = (pts: [number, number][]) => pts.map(([x, y]) => `${x},${y}`).join(" ");
+const bayClip = title
+  ? `clip-path:polygon(${[...sides[0].pts, ...[...sides[4].pts].reverse()].map(([x, y]) => `${x}% ${y}%`).join(",")})`
+  : "";
+
+---
+
+<Root
+  class:list={["zest-window", className]}
+  id={id}
+  data-tone={tone}
+  data-event={event ? "" : undefined}
+  data-variant={title ? "popup" : undefined}
+  aria-labelledby={headingId}
+>
+  {
+    title && (
+      <span class="zw-housing" aria-hidden="true">
+        <span class="zw-bay" style={bayClip}>
+          <Sigil />
+          <svg class="zw-art" viewBox="0 0 400 240" preserveAspectRatio="none">
+            <path class="zw-scratch" d={bayScratches} />
+            <path class="zw-trace" d={energy.join("")} />
+            {baySparks.map((s) => (
+              <g class="zw-spark" style={s.style}>
+                <path d={s.d} />
+                <path class="zw-spark-dot" d={s.dot} />
+              </g>
+            ))}
+          </svg>
+        </span>
+        <svg class="zw-edges" viewBox="0 0 100 100" preserveAspectRatio="none">
+          {sides.flatMap((s) =>
+            s.segs.map((seg) => (
+              <polyline class="zw-shard" points={toPoints(seg)} style={`stroke-width:${s.width};opacity:${s.alpha}`} />
+            )),
+          )}
+        </svg>
+        <span class="zw-rig">
+          {rails.map(({ bolts, sub, sparks }, i) => (
+            <span class:list={["zw-rail", i ? "zw-rail-bottom" : "zw-rail-top"]}>
+              <span class="zw-bar">
+                <svg class="zw-art" viewBox="0 0 600 14" preserveAspectRatio="none">
+                  <path class="zw-trace" d={bolts.join("")} />
+                  {sparks.map((s) => (
+                    <g class="zw-spark" style={s.style}>
+                      <path d={s.d} />
+                      <path class="zw-spark-dot" d={s.dot} />
+                    </g>
+                  ))}
+                </svg>
+              </span>
+              <svg class="zw-sub" viewBox="0 0 600 4" preserveAspectRatio="none">
+                <path class="zw-sub-line" d={sub.line} />
+                <path class="zw-sub-node" d={sub.nodes} />
+              </svg>
+            </span>
+          ))}
+        </span>
+      </span>
+    )
+  }
+  <div class="zw-inner">
+    <span class="zw-panel" aria-hidden="true"></span>
+    <span class="zw-edge" aria-hidden="true"><span class="zw-frame"></span></span>
+    {
+      title && (
+        <div class="zw-header">
+          {iconName && (
+            <span class="zw-icon-box">
+              <svg class="zw-icon" data-icon={iconName} viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+                <circle cx="14" cy="14" r="12.75" fill="none" stroke="currentColor" stroke-width="1.5" />
+                {glyphs[iconName].map((g) =>
+                  g.fill ? <path d={g.d} fill="currentColor" /> : <path d={g.d} fill="none" stroke="currentColor" stroke-width="2" />,
+                )}
+              </svg>
+            </span>
+          )}
+          <Heading id={headingId} class="zw-title">{title}</Heading>
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</Root>

@@ -1,0 +1,799 @@
+/* The Player's character card (hero), from the user's trading-card mock in its Celestial Frost theme.
+   Sizes follow the card's own width (cqw), as in the mock, so it keeps its proportions at any size.
+   Small text gets a pixel floor (max()), because the mock was drawn at 420px and the hero shows it
+   smaller: below that floor the abilities would not be readable. */
+
+.char-card {
+  --card-bg: #071324;
+  --card-bg-deep: #03070e;
+  --card-accent: #38bdf8;
+  --card-accent-bright: #98ddfb;
+  --card-accent-dark: #1b5b77;
+  --card-accent-rgb: 56 189 248;
+  --card-panel-bg: rgb(9 7 17 / 0.86);
+  --card-skill-tag: #0369a1; /* the mock's #0284c7 gave white text 4.1:1; this is 5.9:1 */
+  --card-skill-tag-dark: #0c4a6e;
+  --card-radius: 3.6cqw;
+  --card-shadow:
+    0 26px 55px rgb(0 0 0 / 0.85),
+    0 0 0 1.5px rgb(255 255 255 / 0.18),
+    0 0 38px rgb(var(--card-accent-rgb) / 0.35);
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  color: #f1f5f9;
+  font-family: var(--font-body);
+}
+
+/* Grab-and-spin (card-spin.ts marks the card when motion is allowed). Touch keeps vertical scrolling. */
+.char-card[data-spin] {
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent; /* a tap flips the card; no grey flash over it */
+}
+
+.char-card[data-spinning] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* The entrance (hero-motion.ts) owns the card until it lands: no grab cursor it can't keep. */
+.char-card[data-entering] {
+  cursor: default;
+}
+
+/* Its edge flare is timed by the timeline; the glow's own fade transition would smear it. */
+.char-card[data-entering] .cc-glow {
+  transition: none;
+  will-change: opacity;
+}
+
+/* GPU layers for the turning card and its glow, made ahead of time (measured: making them at the
+   grab cost a 67ms frame at 4× CPU slowdown). A spin then moves pixels and fades a layer instead of
+   repainting the ornate card or its blur. */
+.char-card[data-spin] .cc-inner {
+  will-change: transform;
+}
+
+.char-card[data-spin] .cc-glow {
+  will-change: opacity;
+}
+
+/* The spin glow: drawn once, then only its opacity changes (card-spin.ts sets it from the spin
+   speed). It sits in .cc-inner so it turns with the card; an outer shadow never paints inside its
+   own box, so it can't cover the faces. Fades out when the card lands. */
+.cc-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+  /* Blur only, no spread: the light starts at the card's own edge and falls off from it. */
+  box-shadow:
+    0 0 16px rgb(var(--card-accent-rgb) / 0.9),
+    0 0 56px rgb(var(--card-accent-rgb) / 0.55),
+    0 0 110px rgb(var(--card-accent-rgb) / 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The second tier: a white-hot core at the edge and a brighter, wider falloff, faded in as the turns
+   add up. Same shape as the card, never bigger, so it reads as the card shining. */
+.cc-glow-hot {
+  box-shadow:
+    0 0 6px rgb(255 255 255 / 0.95),
+    0 0 26px color-mix(in srgb, var(--card-accent-bright) 90%, transparent),
+    0 0 70px rgb(var(--card-accent-rgb) / 0.75),
+    0 0 150px rgb(var(--card-accent-rgb) / 0.4);
+}
+
+.char-card[data-spinning] .cc-glow {
+  transition: none;
+}
+
+/* The burst, in the gate intro's lightning style and the card's colors: a dark core inside a bright
+   outline, a real glow around it (white close in, frost further out), and the intro's double strike.
+   Thin lines over a calm page, at most one burst per 700ms (WCAG 2.3.1).
+   Smoothness: drawn once into its own layer (two blurs; the wide aura stroke stands in for a third),
+   then only transform and opacity animate. Measured at 4× CPU slowdown: the line-drawing version
+   dropped 6–9 frames per burst. */
+.cc-burst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter:
+    drop-shadow(0 0 3px #ffffff)
+    drop-shadow(0 0 16px rgb(var(--card-accent-rgb) / 0.9));
+  will-change: transform, opacity;
+  animation:
+    cc-shoot 90ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    cc-strike 340ms linear both;
+}
+
+/* The bolts shoot out from behind the card. */
+@keyframes cc-shoot {
+  from { transform: scale(0.45); }
+}
+
+@keyframes cc-strike {
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  26% { opacity: 0.15; }
+  40% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.cc-burst-aura {
+  stroke: var(--card-accent);
+  stroke-width: 14;
+  opacity: 0.45;
+}
+
+.cc-burst-edge {
+  stroke: #f0fbff;
+  stroke-width: 4.6;
+}
+
+.cc-burst-core {
+  stroke: var(--card-bg-deep);
+  stroke-width: 2;
+}
+
+/* The mock's holographic tilt: card-tilt.ts sets the angles from the mouse and marks the card
+   [data-tilt] only when motion is allowed. */
+.char-card[data-tilt] {
+  transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.16s ease-out;
+}
+
+/* The turn (added with motion later) rotates .cc-inner; each face hides its back, so at rest only
+   the front shows. */
+.cc-inner,
+.cc-front,
+.cc-back {
+  transform-style: preserve-3d;
+}
+
+.cc-inner {
+  position: relative;
+}
+
+.cc-front,
+.cc-back {
+  backface-visibility: hidden;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  /* On the faces, not the card, so the shadow turns with the card when it spins. */
+  box-shadow: var(--card-shadow);
+}
+
+/* ---------- Front: the layers, back to front ---------- */
+
+.cc-front {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  background:
+    radial-gradient(ellipse at 50% 28%, rgb(var(--card-accent-rgb) / 0.42), transparent 58%),
+    radial-gradient(ellipse at 50% 85%, rgb(var(--card-accent-rgb) / 0.28), transparent 55%),
+    linear-gradient(160deg, var(--card-bg) 0%, var(--card-bg-deep) 100%);
+}
+
+.cc-texture,
+.cc-aura,
+.cc-art,
+.cc-atmosphere,
+.cc-frame,
+.cc-foil,
+.cc-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cc-texture {
+  background-image:
+    radial-gradient(circle at 50% 35%, rgb(var(--card-accent-rgb) / 0.25) 0%, transparent 62%),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, rgb(var(--card-accent-rgb) / 0.05) 0 1px, transparent 1px 12px);
+}
+
+.cc-aura,
+.cc-frame {
+  width: 100%;
+  height: 100%;
+}
+
+.cc-aura {
+  opacity: 0.9;
+}
+
+.cc-art {
+  overflow: hidden;
+}
+
+/* Head and shoulders in the card's upper half; the name and panel cover the shirt. */
+.cc-portrait {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  width: 82%;
+  height: auto;
+  translate: -50% 0;
+  filter: contrast(1.06) saturate(1.08);
+}
+
+/* The dizzy Player (card-spin.ts adds it after a big spin): the user's dizzy loop crossfades over the
+   portrait, framed to match it, while the card sways like it's woozy too. */
+.cc-portrait {
+  transition: opacity 0.2s ease;
+}
+
+.cc-dizzy {
+  position: absolute;
+  top: var(--dizzy-top, 3%);
+  left: 50%;
+  width: var(--dizzy-w, 100%);
+  height: auto;
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.char-card[data-dizzy] .cc-dizzy {
+  opacity: 1;
+}
+
+.char-card[data-dizzy] .cc-portrait {
+  opacity: 0;
+}
+
+.char-card[data-dizzy] .cc-inner {
+  animation: cc-woozy 3s ease-in-out;
+}
+
+@keyframes cc-woozy {
+  0%, 100% { rotate: 0deg; translate: 0 0; }
+  15% { rotate: -4deg; translate: -6px 2px; }
+  35% { rotate: 3.5deg; translate: 7px -1px; }
+  55% { rotate: -3deg; translate: -5px 2px; }
+  75% { rotate: 2deg; translate: 4px 0; }
+  90% { rotate: -1deg; translate: -2px 0; }
+}
+
+.cc-atmosphere {
+  background:
+    radial-gradient(ellipse at 50% 24%, rgb(var(--card-accent-rgb) / 0.14) 0%, transparent 52%),
+    linear-gradient(
+      180deg,
+      rgb(4 3 10 / 0.42) 0%,
+      rgb(4 3 10 / 0) 16%,
+      rgb(4 3 10 / 0.05) 48%,
+      rgb(5 3 12 / 0.62) 66%,
+      rgb(4 2 10 / 0.92) 100%
+    );
+}
+
+.cc-rail-text {
+  fill: #e2e8f0;
+  font-family: var(--font-rajdhani);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  opacity: 0.9;
+}
+
+/* The mock's prismatic foil sheen: shows while a mouse is over a tilting card and follows it. */
+.cc-foil {
+  opacity: 0;
+  mix-blend-mode: color-dodge;
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgb(255 255 255 / 0.22) 34%,
+    rgb(var(--card-accent-rgb) / 0.32) 48%,
+    rgb(125 211 252 / 0.22) 60%,
+    transparent 76%
+  );
+  background-size: 220% 220%;
+  background-position: var(--foil-x, 50%) var(--foil-y, 50%);
+  transition: opacity 0.25s ease;
+}
+
+@media (hover: hover) {
+  .char-card[data-tilt]:hover .cc-foil {
+    opacity: 0.55;
+  }
+}
+
+/* The back face is the front turned around, so its foil would follow the mouse mirrored; flipping
+   the layer back makes the sheen track the mouse the same way on both faces. */
+.cc-back .cc-foil {
+  scale: -1 1;
+}
+
+/* ---------- Front: the text ---------- */
+
+.cc-ui {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3.2% 4.2% 2.8%;
+}
+
+.cc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 1%;
+}
+
+/* The rank in the hexagon. Each letter steps down in size from the first, centered on it. */
+.cc-hex {
+  position: relative;
+  width: 13.5cqw;
+  height: 15cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.9)) drop-shadow(0 0 10px rgb(var(--card-accent-rgb) / 0.65));
+}
+
+.cc-hex svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cc-hex-label {
+  position: relative;
+  margin-top: -2px;
+  color: #e0f4ff;
+  font-family: var(--font-rajdhani);
+  font-size: max(2.1cqw, 0.5rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.cc-hex-value {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: #ffffff;
+  font-family: var(--font-bebas);
+  font-size: 7.4cqw;
+  line-height: 0.92;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.85);
+}
+
+.cc-hex-value > :nth-child(2) { font-size: 0.82em; }
+.cc-hex-value > :nth-child(3) { font-size: 0.68em; }
+
+.cc-crest {
+  margin-top: 1cqw;
+  padding: 0.8cqw 2.8cqw;
+  border: 1.4px solid rgb(255 255 255 / 0.82);
+  border-radius: 5px;
+  background: linear-gradient(135deg, rgb(16 12 28 / 0.92), rgb(var(--card-accent-rgb) / 0.55));
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.8), 0 0 14px rgb(var(--card-accent-rgb) / 0.55);
+  color: #ffffff;
+  font-family: var(--font-cinzel);
+  font-size: 3.8cqw;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.9);
+  clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+}
+
+.cc-lower {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  margin-top: auto;
+}
+
+.cc-identity {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7cqw;
+  padding-left: 2.2cqw;
+}
+
+.cc-name-sigil {
+  position: absolute;
+  left: 6cqw;
+  top: -2.4cqw;
+  width: 14cqw;
+  height: 11cqw;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 8px rgb(var(--card-accent-rgb) / 0.75));
+}
+
+.cc-title {
+  position: relative;
+  color: #ffffff;
+  font-family: var(--font-oswald);
+  font-size: 7.4cqw;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  text-shadow:
+    -2px -2px 0 #07050f,
+    2px -2px 0 #07050f,
+    -2px 2px 0 #07050f,
+    2px 2px 0 #07050f,
+    0 4px 12px rgb(0 0 0 / 0.95),
+    0 0 18px rgb(var(--card-accent-rgb) / 0.55);
+}
+
+.cc-class-bar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6cqw;
+  padding: 0.65cqw 3.8cqw 0.65cqw 1.6cqw;
+  border-left: 3.5px solid #facc15;
+  border-top: 1px solid rgb(255 255 255 / 0.22);
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+  background: linear-gradient(90deg, rgb(11 9 20 / 0.96) 0%, rgb(22 16 38 / 0.88) 82%, transparent 100%);
+  clip-path: polygon(0 0, 94% 0, 100% 100%, 0 100%);
+}
+
+.cc-class {
+  color: #f8fafc;
+  font-family: var(--font-rajdhani);
+  font-size: max(2.95cqw, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The mock's ◆ separator, drawn as a turned square. */
+.cc-sep {
+  flex: none;
+  width: 1.4cqw;
+  height: 1.4cqw;
+  min-width: 5px;
+  min-height: 5px;
+  rotate: 45deg;
+  background: var(--card-accent-bright);
+}
+
+.cc-handle {
+  color: var(--card-accent-bright);
+  font-size: max(2.55cqw, 0.6875rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.cc-panel {
+  position: relative;
+  margin: 0 1.4cqw;
+  overflow: hidden;
+  border: 1.3px solid rgb(226 232 240 / 0.72);
+  border-radius: 6px;
+  background: var(--card-panel-bg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.82), inset 0 0 18px rgb(var(--card-accent-rgb) / 0.18);
+}
+
+.cc-panel-head {
+  display: flex;
+  align-items: stretch;
+  min-height: 5.4cqw;
+  border-bottom: 1px solid rgb(255 255 255 / 0.38);
+  background: linear-gradient(90deg, rgb(20 14 34 / 0.96), rgb(8 6 15 / 0.92));
+}
+
+.cc-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0.6cqw 2.6cqw 0.6cqw 1.6cqw;
+  background: linear-gradient(135deg, var(--card-skill-tag), var(--card-skill-tag-dark));
+  color: #ffffff;
+  font-family: var(--font-oswald);
+  font-size: max(2.75cqw, 0.6875rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 90% 0, 100% 100%, 0 100%);
+}
+
+.cc-head-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  min-width: 0;
+  padding: 0.45cqw 1.5cqw 0.45cqw 1cqw;
+}
+
+.cc-head-name {
+  flex-shrink: 0;
+  color: #ffffff;
+  font-family: var(--font-rajdhani);
+  font-size: max(2.65cqw, 0.6875rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cc-head-sub {
+  overflow: hidden;
+  color: #cbd5e1;
+  font-size: max(1.85cqw, 0.625rem);
+  font-style: italic;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cc-abilities {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35cqw;
+  padding: 1.8cqw 2.2cqw 1.6cqw;
+}
+
+/* Pill, name and text run as one line of prose, as in the mock. */
+.cc-abilities > div {
+  color: #f1f5f9;
+  font-size: max(2.42cqw, 0.6875rem);
+  line-height: 1.32;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+}
+
+.cc-abilities dt,
+.cc-abilities dd {
+  display: inline;
+}
+
+.cc-abilities dt {
+  margin-inline-end: 0.3em; /* Astro drops the space between the inline dt and dd */
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.cc-pill {
+  display: inline-block;
+  margin-right: 1.1cqw;
+  padding: 0.25cqw 1.45cqw;
+  border-radius: 3px;
+  font-family: var(--font-rajdhani);
+  font-size: max(2.25cqw, 0.625rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+.cc-pill[data-tag="passive"] {
+  background: linear-gradient(135deg, #facc15, #ca8a04);
+  box-shadow: 0 0 8px rgb(250 204 21 / 0.35);
+  color: #09070f;
+}
+
+.cc-pill[data-tag="active"] {
+  background: linear-gradient(135deg, #0369a1, #1d4ed8); /* mock's #0ea5e9 start gave white 2.8:1 */
+  box-shadow: 0 0 8px rgb(14 165 233 / 0.4);
+  color: #ffffff;
+}
+
+.cc-pill[data-tag="special"] {
+  background: linear-gradient(135deg, var(--card-accent), var(--card-accent-dark));
+  box-shadow: 0 0 8px rgb(var(--card-accent-rgb) / 0.5);
+  color: #ffffff;
+}
+
+/* The mock's light trigger strip, holding the Player's status. */
+.cc-status {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  padding: 0.9cqw 2cqw;
+  border-top: 1px solid rgb(255 255 255 / 0.85);
+  background: linear-gradient(90deg, rgb(248 250 252 / 0.96), rgb(226 232 240 / 0.92));
+  color: #0f172a;
+  font-size: max(2.15cqw, 0.6875rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cc-mini-tag {
+  flex-shrink: 0;
+  padding: 0.2cqw 1.3cqw;
+  border-radius: 3px;
+  background: #1e1b2e;
+  color: #ffffff;
+  font-family: var(--font-oswald);
+  font-size: max(2.1cqw, 0.625rem);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.cc-stats {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2cqw;
+  padding: 0.4cqw 1.4cqw 0.4cqw 1.8cqw;
+}
+
+.cc-stats-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5cqw;
+  min-width: 0;
+}
+
+.cc-numbers {
+  display: flex;
+  align-items: baseline;
+  gap: 3cqw;
+}
+
+.cc-power {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.7cqw;
+}
+
+/* The mock's silver sheen on the big number. */
+.cc-power-val {
+  font-family: var(--font-bebas);
+  font-size: 9.6cqw;
+  line-height: 0.85;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 55%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.95)) drop-shadow(0 0 8px rgb(var(--card-accent-rgb) / 0.4));
+}
+
+.cc-power-lbl {
+  color: #e2e8f0;
+  font-family: var(--font-oswald);
+  font-size: 3.5cqw;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 0.95);
+  text-transform: uppercase;
+}
+
+.cc-sub-pair {
+  display: flex;
+  align-items: center;
+  gap: 2.2cqw;
+  padding: 0.5cqw 2cqw;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 5px;
+  background: rgb(8 6 16 / 0.82);
+}
+
+.cc-mini {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8cqw;
+}
+
+.cc-mini-lbl {
+  color: var(--card-accent-bright);
+  font-family: var(--font-rajdhani);
+  font-size: max(2.35cqw, 0.625rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cc-mini-val {
+  color: #ffffff;
+  font-family: var(--font-bebas);
+  font-size: 4.5cqw;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.95);
+}
+
+.cc-serial {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0.25cqw 1.4cqw;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 4px;
+  background: rgb(6 4 12 / 0.84);
+  color: #e2e8f0;
+  font-family: var(--font-rajdhani);
+  font-size: max(2.05cqw, 0.625rem);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-shadow: 0 1px 3px #000;
+  text-transform: uppercase;
+}
+
+.cc-orb {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 11.5cqw;
+  height: 11.5cqw;
+  border: 2.2px solid #e2e8f0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #ffffff 0%,
+    var(--card-accent-bright) 22%,
+    var(--card-accent) 56%,
+    var(--card-accent-dark) 88%,
+    #07030f 100%
+  );
+  box-shadow: 0 0 0 2.5px #090612, 0 0 16px rgb(var(--card-accent-rgb) / 0.85), inset 0 -4px 10px rgb(0 0 0 / 0.65);
+}
+
+.cc-orb svg {
+  width: 50%;
+  height: 50%;
+  fill: #ffffff;
+  filter: drop-shadow(0 1px 4px rgb(0 0 0 / 0.85));
+}
+
+/* ---------- Back (decorative; seen only while the card turns) ---------- */
+
+/* The mock's card back: crown medallion, vortex rings and the same ornate frame. */
+.cc-back {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(var(--card-accent-rgb) / 0.34) 0%, transparent 62%),
+    linear-gradient(160deg, var(--card-bg) 0%, var(--card-bg-deep) 100%);
+  transform: rotateY(180deg);
+}
+
+.cc-back-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cc-back-title {
+  fill: #ffffff;
+  font-family: var(--font-cinzel);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 4.5px;
+}
+
+.cc-back-sub,
+.cc-back-foot {
+  font-family: var(--font-rajdhani);
+  font-weight: 700;
+}
+
+.cc-back-sub {
+  fill: #e2e8f0;
+  font-size: 13px;
+  letter-spacing: 4.2px;
+  opacity: 0.92;
+}
+
+.cc-back-foot {
+  fill: #cbd5e1;
+  font-size: 10.5px;
+  letter-spacing: 3.5px;
+  opacity: 0.78;
+}

@@ -1,0 +1,100 @@
+---
+import "../../styles/hero.css";
+import { hero } from "../../data/hero";
+import { player } from "../../data/player";
+import { getCollection } from "astro:content";
+import { skillLevels, totalXp } from "../../lib/leveling";
+import portrait from "../../assets/player/portrait.png";
+import dizzy from "../../assets/player/dizzy.webp";
+import CharacterCard from "./CharacterCard.astro";
+import Sigil from "../zest/Sigil.astro";
+import { burst, rng } from "../../lib/lightning";
+
+// E-ranked projects are dropped first: they are not listed and give no XP, so every total adds up.
+const quests = (await getCollection("projects"))
+  .filter((p) => p.data.rank !== "E")
+  .map(({ data: { rank, status, skills } }) => ({ rank, status, skills }));
+const xp = totalXp(quests);
+const cleared = quests.filter((q) => q.status === "cleared").length;
+const skills = skillLevels(quests).length;
+// The entrance's gold energy burst (the user's reference was gold), seeded so every build draws the same one.
+const energy = burst(rng(20261130), 34);
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <h1 id="hero-title" class="ht">
+      {hero.lines.map((line) => {
+        const [before, after] = line.split(hero.accent);
+        return (
+          <span class="ht-line">
+            {after === undefined ? line : <>{before}<span class="ht-accent">{hero.accent}</span>{after}</>}{" "}
+          </span>
+        );
+      })}
+    </h1>
+    <p class="hero-desc">{hero.description}</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href={player.resume} download>Résumé</a>
+      <a class="btn-outline" href={`mailto:${player.contact.email}`}>Contact</a>
+      <a class="hero-link" href="#quests">View quests</a>
+    </div>
+  </div>
+  <div class="hero-card">
+    <CharacterCard
+      name={player.name}
+      handle={player.handle}
+      className={player.className}
+      rank={player.rank}
+      xp={xp}
+      quests={cleared}
+      skills={skills}
+      abilities={player.abilities}
+      title={player.title}
+      status={player.status}
+      origin={player.origin}
+      portrait={portrait}
+      dizzy={dizzy.src}
+    />
+    {/* The entrance's summoning circle: inert until hero-motion.ts clones it, so never shown without JS. */}
+    <template class="hero-sigil-art"><Sigil /></template>
+    <template class="hero-burst-art">
+      <svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
+        <g fill="#FFE08A">{energy.rays.map((r) => <path d={r.d} opacity={r.opacity} />)}</g>
+        <ellipse rx="98" ry="1.1" fill="#fff" />
+        <ellipse rx="72" ry="3.6" fill="#FFD84D" opacity="0.5" />
+        <g fill="#FFF3C4">{energy.sparks.map((s) => <circle cx={s.x} cy={s.y} r={s.r} />)}</g>
+        <circle r="16" fill="#FFC233" opacity="0.45" />
+        <circle r="9" fill="#FFE9A8" />
+        <circle r="5.5" fill="#fff" />
+      </svg>
+    </template>
+  </div>
+</section>
+
+{/* Runs before first paint: hides the hero for the spin-drop (hero-motion.ts takes over), so the
+    settled card never flashes first. If the module never takes over, it reveals the hero after 4s.
+    Not when the entrance has played this session (the key hero-motion.ts sets). */}
+<script is:inline data-astro-rerun>
+  (() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      if (sessionStorage.getItem("zest-hero-entered")) return;
+    } catch {}
+    const hero = document.querySelector(".hero");
+    hero.dataset.motion = matchMedia("(min-width: 1024px)").matches ? "drop-glide" : "drop";
+    setTimeout(() => {
+      if (!hero.querySelector("[data-entering]")) delete hero.dataset.motion;
+    }, 4000);
+  })();
+</script>
+
+<script>
+  import { initHeadlineGlitch } from "../../scripts/headline-glitch";
+  import { initHeroMotion } from "../../scripts/hero-motion";
+  // astro:page-load fires on first load and after every ClientRouter navigation.
+  document.addEventListener("astro:page-load", () => {
+    initHeadlineGlitch();
+    initHeroMotion();
+  });
+</script>

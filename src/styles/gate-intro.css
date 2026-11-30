@@ -1,0 +1,340 @@
+/* The Zest gate intro (GateIntro.astro, gate-intro.ts). Ported from the approved spike; see the decision
+   note "Zest gate intro before the hero" for the look and every timing. */
+
+/* The intro only exists once GateIntro.astro's pre-paint script has switched it on, and while it
+   fades out. :where() keeps this rule light, so the dim and leaving states below win (in the spike
+   they never did). */
+.zg { display: none; }
+:where(html[data-intro="on"]) .zg,
+.zg[data-leaving] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--color-panel);
+  transition: background-color 400ms ease, opacity 400ms ease;
+}
+html[data-intro="on"] { overflow: hidden; }
+/* The page under the opaque intro isn't painted (its running animations cost gate frames), except
+   the hero's card: hero-motion.ts pre-draws it, invisible, while the gate is up (see hero.css). */
+html[data-intro="on"] main > :not(.zg) { visibility: hidden; }
+html[data-intro="on"] .hero-card { visibility: visible; }
+.zg[data-dim] { background: #04070d; }
+.zg[data-leaving] { opacity: 0; pointer-events: none; }
+/* gate-intro.ts hands focus to <main> as the intro ends; a ring around the whole page would be noise. */
+main[tabindex="-1"]:focus { outline: none; }
+
+.zg-gate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.zg[data-gate] .zg-gate { opacity: 1; }
+
+/* The gate's lightning (gate-intro.ts sizes the box to the gate's rim, so the viewBox's radius 50 is
+   the rim, and zooms it with the gate). House style: a core inside a bright outline with a glow,
+   drawn once (at opacity 0.001 from [data-bolts], while the popup waits), then only opacity
+   animates: each bolt double-strikes once, in turn. */
+.zg-gbolts {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: none;
+  pointer-events: none;
+  will-change: transform;
+}
+.zg[data-bolts] .zg-gbolts { display: block; }
+.zg-gbolt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.001;
+  will-change: opacity;
+}
+.zg-gbolt path { vector-effect: non-scaling-stroke; }
+.zg-gbolt-aura { stroke-width: 10; opacity: 0.4; }
+.zg-gbolt-edge { stroke-width: 4; }
+.zg-gbolt-core { stroke-width: 1.6; }
+/* Dark red: a deep crimson core in a bright red outline, so it reads over the red swirl. */
+.zg-gbolt-red { filter: drop-shadow(0 0 4px rgb(255 42 74 / 0.95)) drop-shadow(0 0 14px rgb(242 15 61 / 0.6)); }
+.zg-gbolt-red .zg-gbolt-aura { stroke: #f20f3d; }
+.zg-gbolt-red .zg-gbolt-edge { stroke: #ff6b80; stroke-width: 5; }
+.zg-gbolt-red .zg-gbolt-core { stroke: #2a0008; stroke-width: 2.2; }
+/* Blue: the core's aqua around a white-hot core. */
+.zg-gbolt-blue { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 14px rgb(89 219 255 / 0.9)); }
+.zg-gbolt-blue .zg-gbolt-aura { stroke: #0d9ee6; }
+.zg-gbolt-blue .zg-gbolt-edge { stroke: #59dbff; }
+.zg-gbolt-blue .zg-gbolt-core { stroke: #fff; }
+
+.zg-stage { position: relative; width: min(100%, 34rem); }
+.zg-window .zest-line { margin-bottom: 1.5rem; }
+.zg-mobile-note { margin-bottom: 0.5rem; }
+
+/* Desktop: a bigger popup with larger text. */
+@media (min-width: 1024px) {
+  .zg-stage { width: 46rem; }
+  .zg .zg-window .zest-line { font-size: 1.125rem; }
+  .zg .zg-window .zw-inner { padding: 1.75rem 2.25rem; }
+}
+
+/* Outlined buttons from the user's reference: sharp, thin ice border, dark fill, together in the middle. */
+.zg-actions { display: flex; justify-content: center; gap: 3rem; }
+.zg-btn {
+  min-width: 5.5rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 1.1rem;
+  border: 1px solid var(--color-ice);
+  background: rgb(11 20 36 / 0.85);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+@media (pointer: coarse) { .zg-btn { min-height: 2.75rem; } }
+.zg-btn:hover { background: rgb(61 155 255 / 0.18); }
+.zg-btn:active { background: rgb(61 155 255 / 0.3); }
+
+.zg-skip {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 5;
+  padding: 0.5rem 0.75rem;
+  min-height: 2.75rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+.zg-skip:hover { color: var(--color-ice); }
+
+/* Refusal: the header, question and buttons give way to a centered red warning. */
+/* The alert region always stays rendered (a hidden one can drop out of the accessibility tree and
+   its alert go unheard); empty, it takes no space. */
+.zg-error { display: grid; justify-items: center; gap: 1rem; padding: 0.75rem 0; text-align: center; }
+.zg-error:empty { padding: 0; }
+.zg[data-state="error"] .zw-header,
+.zg[data-state="error"] .zg-ask { display: none; }
+/* The warning glows: an error is an event, the one kind of moment the design lets glow. */
+.zg-warn {
+  width: 5rem;
+  fill: var(--color-penalty);
+  filter: drop-shadow(0 0 6px rgb(255 90 106 / 0.9)) drop-shadow(0 0 18px rgb(255 90 106 / 0.5));
+}
+.zg-warn-ring { fill: none; stroke: var(--color-penalty); stroke-width: 3; }
+.zg-warn-mark { fill: var(--color-panel); }
+
+/* The bright line the TV collapses into. Only transform and opacity animate (GPU-cheap). */
+.zg-crt-line {
+  position: absolute;
+  z-index: 3;
+  left: -2%;
+  right: -2%;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: #fff;
+  box-shadow: 0 0 8px 2px var(--color-ice), 0 0 24px 6px var(--color-system);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Refusal lightning: big bolts strike out from the window. */
+.zg-bolt {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 16px rgb(255 90 106 / 0.95)) drop-shadow(0 0 36px rgb(255 90 106 / 0.55));
+  opacity: 0;
+  pointer-events: none;
+}
+.zg .zw-header { justify-content: center; }
+.zg-ask { text-align: center; }
+
+/* Glitch tearing stays inside the window (flash safety); it shifts sideways, clipped at the edges. */
+.zg-tears { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+
+/* The refusal effects layer: the whole screen, above the window. */
+.zg-fx { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+
+/* Glitch tearing: streaks are solid; blocks are striped like pixel noise. */
+.zg-tear {
+  position: absolute;
+  z-index: 4;
+  background: var(--c);
+  opacity: 0;
+  pointer-events: none;
+}
+.zg-tear-block {
+  background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px, #fff 5px 6px, transparent 6px 9px);
+}
+
+/* Widths in screen pixels, unaffected by the stretched viewBox. */
+.zg-bolt path { vector-effect: non-scaling-stroke; }
+.zg-bolt-glow { stroke: var(--color-penalty); stroke-width: 12; opacity: 0.55; }
+.zg-bolt-core { stroke: #fff; stroke-width: 3.5; }
+.zg-error-line { color: var(--color-penalty); font-size: 1rem; }
+@media (min-width: 1024px) { .zg-error-line { font-size: 1.125rem; } }
+
+/* Phone-only parts appear only when the script says this is a phone. */
+[data-mobile-only] { display: none; }
+.zg[data-mobile] [data-mobile-only] { display: block; }
+.zg-motion {
+  margin-top: 1rem;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+.zg[data-mobile] .zg-motion { display: flex; }
+.zg-motion label { display: inline-flex; gap: 0.3rem; align-items: center; min-height: 2rem; cursor: pointer; }
+@media (pointer: coarse) { .zg-motion label { min-height: 2.75rem; } }
+/* Below 390px the row is a few pixels too wide and "Off" wrapped alone: tighter gaps, and the row
+   reaches a little into the window's side padding, so it stays one row. */
+@media (max-width: 389.98px) {
+  .zg-motion { gap: 0.5rem; margin-inline: -0.75rem; }
+}
+.zg-motion input { accent-color: var(--color-system); }
+
+/* The popup is hidden from the very first paint, before any module has run: the gate's dark screen
+   shows first and the window's TV switch-on (zest-motion.ts sets [data-entered]) reveals it. The
+   same hold as zest-window.css's, keyed to the head script's attribute instead of a module's. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-intro="on"] .zg-window:not([data-entered]) { clip-path: inset(50%); }
+}
+/* Reduced motion: no switch-on; the window fades in instead. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-intro="on"] .zg-window { animation: zg-fade-in 400ms ease-out both; }
+}
+@keyframes zg-fade-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The gate's bolts start in turn between 8% and about 61% of its span (the open, the hold and the
+     zoom's start); the last is done by about 77%, before the zoom gets big (gate-intro.ts then drops
+     their layer). Each shoots out from the vortex and flickers like real lightning. The phone's
+     Reduced gate is shorter, strikes 4 of the 10, each with one calm double strike. */
+  .zg[data-gate] .zg-gbolt {
+    animation: zg-gstrike 380ms linear calc((0.08 + var(--at) * 0.55) * var(--gate-span, 2450ms)) both;
+  }
+  .zg[data-gate="reduced"] { --gate-span: 1450ms; }
+  .zg[data-gate="reduced"] .zg-gbolt { animation-name: zg-gstrike-calm; animation-duration: 300ms; }
+  .zg[data-gate="reduced"] .zg-gbolt:not(:nth-child(3n + 1)) { display: none; }
+
+  /* Specificity beats the window's own switch-on rule in zest-window.css. */
+  /* Yes: the TV shuts off. The picture squeezes to a bright line, then to a dot, then goes dark. */
+  /* The window squeezes flat and fades into the bright line; the line then shrinks to a dot. */
+  .zg .zest-window.zg-window[data-closing] {
+    will-change: transform, opacity;
+    animation: zg-crt-close 500ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+  }
+  .zg-stage:has(> .zg-window[data-closing]) .zg-crt-line {
+    will-change: transform, opacity;
+    animation: zg-crt-dot 500ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  /* No: a short glitch. Slices jump sideways and the picture splits into blue and red copies;
+     one brightness flash only (WCAG 2.3.1). Tears shoot out past the sides. */
+  .zg .zest-window.zg-window[data-glitch] { animation: zg-glitch 550ms steps(1, end); }
+  .zg[data-glitching] .zg-tear {
+    animation: zg-tear var(--dur) steps(1, end) var(--delay) both;
+  }
+
+  /* Each bolt double-strikes (hit, fade, hit again, die out) at its own moment; eight over ~0.6s.
+     Thin lines over a calm screen, so they stay clear of the large-area flash limit. */
+  .zg[data-glitching] .zg-bolt {
+    will-change: opacity;
+    animation: zg-strike 220ms linear var(--delay) both;
+  }
+}
+
+/* A bolt shooting out of the vortex and flickering: hit, gone, hit again, then two weaker flickers.
+   It rests at 0 while the gate runs, so only the bolts striking are composited (ten near-invisible
+   layers cost 2-3ms a frame); it was already drawn at 0.001 while the popup waited. */
+@keyframes zg-gstrike {
+  0% { opacity: 0; transform: scale(0.82); }
+  5% { opacity: 1; }
+  12% { opacity: 0.1; }
+  20% { opacity: 1; transform: none; }
+  30% { opacity: 0.35; }
+  38% { opacity: 0.95; }
+  55% { opacity: 0.15; }
+  62% { opacity: 0.8; }
+  100% { opacity: 0; transform: none; }
+}
+/* The intro's calm double strike (hit, dip, hit again, die out). */
+@keyframes zg-gstrike-calm {
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  26% { opacity: 0.2; }
+  40% { opacity: 1; }
+  70% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+@keyframes zg-crt-close {
+  0% { transform: scale(1, 1); opacity: 1; }
+  50% { transform: scale(1, 0.01); opacity: 1; }
+  62% { transform: scale(1, 0.01); opacity: 0; }
+  100% { transform: scale(1, 0.01); opacity: 0; }
+}
+
+@keyframes zg-crt-dot {
+  0%, 40% { transform: scaleX(1); opacity: 0; }
+  50% { transform: scaleX(1); opacity: 1; }
+  90% { transform: scaleX(0.004); opacity: 1; }
+  100% { transform: scaleX(0.004); opacity: 0; }
+}
+
+@keyframes zg-strike {
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  26% { opacity: 0.15; }
+  40% { opacity: 1; }
+  70% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+@keyframes zg-glitch {
+  0% { transform: none; clip-path: none; filter: none; }
+  8% { transform: translate(-8px, 0); clip-path: inset(18% 0 52% 0); filter: brightness(1.5) drop-shadow(-7px 0 0 rgb(0 255 255 / 0.9)) drop-shadow(7px 0 0 rgb(255 51 221 / 0.9)); }
+  16% { transform: translate(6px, 2px); clip-path: inset(60% 0 12% 0); filter: drop-shadow(5px 0 0 rgb(0 255 255 / 0.9)) drop-shadow(-5px 0 0 rgb(255 51 221 / 0.9)); }
+  26% { transform: translate(-3px, -2px); clip-path: none; filter: drop-shadow(-10px 0 0 rgb(0 255 255 / 0.8)) drop-shadow(10px 0 0 rgb(255 51 221 / 0.8)); }
+  36% { transform: translate(10px, 0); clip-path: inset(35% 0 30% 0); filter: drop-shadow(4px 0 0 rgb(0 255 255 / 0.9)) drop-shadow(-4px 0 0 rgb(255 51 221 / 0.9)); }
+  46% { transform: translate(-5px, 1px); clip-path: inset(75% 0 0 0); filter: none; }
+  56% { transform: translate(3px, 0); clip-path: none; filter: drop-shadow(-6px 0 0 rgb(0 255 255 / 0.85)) drop-shadow(6px 0 0 rgb(255 51 221 / 0.85)); }
+  68% { transform: translate(-7px, 0); clip-path: inset(8% 0 64% 0); filter: drop-shadow(3px 0 0 rgb(0 255 255 / 0.8)) drop-shadow(-3px 0 0 rgb(255 51 221 / 0.8)); }
+  80% { transform: translate(2px, 0); clip-path: none; filter: drop-shadow(-2px 0 0 rgb(0 255 255 / 0.7)) drop-shadow(2px 0 0 rgb(255 51 221 / 0.7)); }
+  100% { transform: none; clip-path: none; filter: none; }
+}
+
+@keyframes zg-tear {
+  0% { opacity: 1; transform: translateX(var(--shift)); }
+  50% { opacity: 1; transform: translateX(calc(var(--shift) * -0.6)); }
+  100% { opacity: 0; transform: none; }
+}

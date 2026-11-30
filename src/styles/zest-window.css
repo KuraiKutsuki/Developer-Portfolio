@@ -1,0 +1,521 @@
+/* Zest window: the dark, cut-corner surface Zest speaks from.
+   Titled windows are popups held in a glowing housing: lightning-lit rails, posts, and a bay of
+   crossing lines. Every window is Zest blue; a tone colors only the title and its icon.
+   Untitled windows are the slim strip: just the inner panel. */
+
+.zest-window {
+  --cut: 14px;
+  --tone: var(--color-system);
+  position: relative;
+  isolation: isolate;
+  color: var(--color-text);
+}
+
+.zest-window[data-tone="player"] { --tone: var(--color-player); }
+.zest-window[data-tone="growth"] { --tone: var(--color-growth); }
+.zest-window[data-tone="reward"] { --tone: var(--color-reward); }
+.zest-window[data-tone="penalty"] { --tone: var(--color-penalty); }
+
+/* ---------- Inner panel (every window) ---------- */
+
+.zw-inner {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  padding: 1.125rem 1.375rem;
+}
+
+.zw-panel,
+.zw-edge {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.zw-panel {
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background: color-mix(in srgb, var(--color-panel) 84%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+/* A 1px ring in the panel's cut shape: outer contour, then inner contour, filled evenodd.
+   The inner diagonal sits 0.41px further in (√2 − 1) so the cut edge is 1px thick too. */
+.zw-frame {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ice);
+  clip-path: polygon(
+    evenodd,
+    var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
+    calc(var(--cut) + 0.41px) 1px, 1px calc(var(--cut) + 0.41px), 1px calc(100% - 1px),
+    calc(100% - var(--cut) - 0.41px) calc(100% - 1px), calc(100% - 1px) calc(100% - var(--cut) - 0.41px),
+    calc(100% - 1px) 1px, calc(var(--cut) + 0.41px) 1px
+  );
+}
+
+/* Event state: the inner frame glows. No pulse.
+   The filter sits on a wrapper because the frame's own clip-path would cut its glow off. */
+.zest-window[data-event] .zw-edge {
+  filter:
+    drop-shadow(0 0 3px var(--color-system))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--color-system) 60%, transparent));
+}
+
+/* ---------- Popup housing (titled windows) ---------- */
+
+.zest-window[data-variant="popup"] {
+  --rail-h: 22px;
+  --bar-h: 14px;
+  /* Dark frosted blue glass: Zest blue sunk toward the panel's navy. */
+  --glass: color-mix(in srgb, var(--color-system) 30%, var(--color-panel));
+  /* Where a rail's thick run steps down to its thin run (measured from its pointed end). */
+  --step: 68%;
+  --post-x: clamp(12px, 3vw, 24px);
+  /* A popup's message box is a plain rectangle: no cut corners. */
+  --cut: 0px;
+  /* The popup's darker navies, taken from the holo-notification reference. */
+  --navy: #07152d;
+  --navy-deep: #050b19;
+  --abyss: #02050c;
+  padding: clamp(1.875rem, 4vw, 2.625rem) calc(var(--post-x) + clamp(0.75rem, 3vw, 2.25rem));
+}
+
+.zest-window[data-variant="popup"] .zw-inner {
+  padding: 1.375rem 1.625rem;
+}
+
+.zw-housing,
+.zw-rig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.zw-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The bay: smoky frosted glass behind the panel, lit softly from the center,
+   crossed by fine lines and faint lightning. */
+.zw-bay {
+  position: absolute;
+  inset: calc(var(--bar-h) / 2) var(--post-x);
+  overflow: hidden;
+  /* Near-black navy, lightest at the center. */
+  background: radial-gradient(ellipse 75% 65% at 50% 50%, var(--navy) 0%, var(--navy-deep) 55%, var(--abyss) 100%);
+  backdrop-filter: blur(10px);
+}
+
+/* Cracked glass side edges: four light, broken, near-parallel lines of different thickness. */
+.zw-edges {
+  position: absolute;
+  top: calc(var(--bar-h) / 2);
+  left: var(--post-x);
+  width: calc(100% - 2 * var(--post-x));
+  height: calc(100% - var(--bar-h));
+  overflow: visible;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-system) 45%, transparent));
+}
+
+.zw-shard {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke: color-mix(in srgb, var(--color-ice) 80%, #fff);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* The rails glow in a vivid blue; this is the popup's presence. Colors from the holo-notification reference. */
+.zw-rig {
+  filter:
+    drop-shadow(0 0 4px rgb(26 123 255 / 0.85))
+    drop-shadow(0 0 16px rgb(0 107 255 / 0.5));
+}
+
+/* Each rail is a bright neon bar plus a thin broken line on its inner side.
+   The bar has a pointed end and a long thick run (to --step) that steps down at an angle into a
+   thinner run, with a white-hot core along its outer edge. The bottom rail is the top one turned
+   around, so the two point opposite ways. */
+.zw-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--rail-h);
+}
+
+.zw-rail-top { top: 0; }
+.zw-rail-bottom { bottom: 0; }
+
+.zw-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--bar-h);
+}
+
+/* The bar itself is the outline color; its fill is a copy of the shape 1px inside (::before),
+   which leaves a 1px bright sky outline tracing the pointed end, the step and the slanted end. */
+.zw-bar {
+  --bar-fill: rgb(95 180 255 / 0.95) 0%, rgb(31 125 255 / 0.82) 18%, rgb(0 86 214 / 0.6) 55%, rgb(0 59 154 / 0.75) 100%;
+  background: #7fd0ff;
+  clip-path: var(--bar-shape);
+}
+
+.zw-bar::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  clip-path: var(--bar-shape);
+}
+
+/* Two glowing core lines run the bar's full length, inside its thin half so they never break at
+   the step. Each is a bright 1px core inside a soft 5px halo. --l1 / --l2 set their heights. */
+.zw-bar::after {
+  --core: color-mix(in srgb, var(--color-system) 65%, #fff);
+  --halo: color-mix(in srgb, var(--color-system) 55%, transparent);
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--core), var(--core)) 0 var(--l1) / 100% 1px no-repeat,
+    linear-gradient(var(--core), var(--core)) 0 var(--l2) / 100% 1px no-repeat,
+    linear-gradient(transparent, var(--halo), transparent) 0 calc(var(--l1) - 2px) / 100% 5px no-repeat,
+    linear-gradient(transparent, var(--halo), transparent) 0 calc(var(--l2) - 2px) / 100% 5px no-repeat;
+}
+
+.zw-rail-top .zw-bar {
+  --l1: 2.5px;
+  --l2: 4.5px;
+  top: 0;
+  --bar-shape: polygon(10px 0, 100% 0, calc(100% - 9px) 50%, calc(var(--step) + 9px) 50%, var(--step) 100%, 12px 100%, 0 50%);
+}
+
+/* Brightest at the outer edge, sinking to deep blue toward the panel. */
+.zw-rail-top .zw-bar::before {
+  background: linear-gradient(to bottom, var(--bar-fill));
+}
+
+.zw-rail-bottom .zw-bar {
+  --l1: 8.5px;
+  --l2: 10.5px;
+  bottom: 0;
+  --bar-shape: polygon(calc(100% - 10px) 100%, 0 100%, 9px 50%, calc(100% - var(--step) - 9px) 50%, calc(100% - var(--step)) 0, calc(100% - 12px) 0, 100% 50%);
+}
+
+.zw-rail-bottom .zw-bar::before {
+  background: linear-gradient(to top, var(--bar-fill));
+}
+
+/* The thin line inside each bar: broken segments with a few brighter nodes. */
+.zw-sub {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  width: calc(100% - 28px);
+  height: 4px;
+  overflow: visible;
+}
+
+.zw-rail-top .zw-sub { bottom: 0; }
+.zw-rail-bottom .zw-sub { top: 0; }
+
+.zw-sub-line,
+.zw-sub-node {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.zw-sub-line {
+  stroke: color-mix(in srgb, var(--color-system) 80%, var(--color-panel));
+  stroke-width: 1.5;
+}
+
+.zw-sub-node {
+  stroke: var(--color-system);
+  stroke-width: 3;
+}
+
+/* Line art. Strokes stay hairline however the SVG stretches. */
+.zw-scratch,
+.zw-trace {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Three brightness levels. Brightest (with glow): title, icon, keywords and the lightning sparks.
+   Middle: the rails and their still lightning. Faint (no glow): the bay, led by the magic circle. */
+
+.zw-scratch {
+  stroke: color-mix(in srgb, var(--color-ice) 8%, transparent);
+  stroke-width: 0.75;
+}
+
+/* The bay's web of energy lines. */
+.zw-trace {
+  stroke: color-mix(in srgb, var(--color-system) 28%, transparent);
+  stroke-width: 0.8;
+  stroke-linejoin: bevel;
+}
+
+/* Inside the bright neon bar, lightning is near-white so it shows. */
+.zw-bar .zw-trace {
+  stroke: color-mix(in srgb, var(--color-system) 60%, #fff);
+  stroke-width: 1;
+  opacity: 0.75;
+}
+
+/* Sparks: small lightning strikes, a pale zigzag with a white-hot strike point. Hidden at rest. */
+.zw-spark {
+  opacity: 0;
+  filter: drop-shadow(0 0 1.5px #cdf3ff) drop-shadow(0 0 4px var(--color-system));
+}
+
+.zw-spark path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke: #cdf3ff;
+  stroke-width: 1;
+  stroke-linejoin: bevel;
+}
+
+.zw-spark .zw-spark-dot {
+  stroke: #fff;
+  stroke-width: 2.75;
+  stroke-linecap: round;
+}
+
+/* A popup's message box: dark navy glass lit softly from the top left, sunk into the bay by a dark
+   shadow and a blue inner shade. Slightly open, so the bay's lines show through faintly.
+   No clip-path here, or it would cut the outer shadow off. */
+.zest-window[data-variant="popup"] .zw-panel {
+  clip-path: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 18% 12%, rgb(30 80 170 / 0.16), transparent 70%),
+    linear-gradient(160deg, rgb(9 24 56 / 0.8) 0%, rgb(4 11 28 / 0.84) 45%, rgb(3 8 20 / 0.88) 100%);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 0 22px rgb(0 0 0 / 0.7),
+    0 0 34px rgb(0 80 200 / 0.1),
+    inset 0 0 44px rgb(0 50 140 / 0.22),
+    inset 0 0 1px rgb(255 255 255 / 0.35);
+  backdrop-filter: none;
+}
+
+.zest-window[data-variant="popup"] .zw-frame {
+  background: rgb(203 214 232 / 0.58);
+}
+
+/* Neon title and icon, from the holo-notification reference: a near-white core inside a halo of the
+   tone. Zest blue uses the reference's own cyan halo. The tone lives only here. */
+.zest-window[data-variant="popup"] {
+  --neon-core: color-mix(in srgb, var(--tone) 45%, #fff);
+  --neon-1: color-mix(in srgb, var(--tone) 60%, #fff);
+  --neon-2: var(--tone);
+  --neon-3: color-mix(in srgb, var(--tone) 70%, #000);
+}
+
+.zest-window[data-variant="popup"][data-tone="system"] {
+  --neon-core: #eef8ff;
+  --neon-1: #8adfff;
+  --neon-2: #00bfff;
+  --neon-3: #006bff;
+}
+
+/* Highlighted words in a popup glow in their own color. */
+.zest-window[data-variant="popup"] .kw {
+  text-shadow:
+    0 0 6px color-mix(in srgb, currentColor 75%, transparent),
+    0 0 12px color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* ---------- Motion: only once JS has marked the window, only when motion is welcome ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Every Zest window (popup or strip) switches on like an old TV: a bright line stretches across
+     the middle, the window opens up and down from it with one brief flash, and it settles from a
+     slight overshoot. Fill is "backwards" only, so the clip lifts when it ends and glows aren't cut off. */
+  .zest-window[data-motion="ready"]:not([data-entered]) {
+    clip-path: inset(50%);
+  }
+
+  .zest-window[data-motion="ready"][data-entered] {
+    animation: zw-crt-open 750ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .zest-window[data-motion="ready"][data-entered]::after {
+    animation: zw-crt-line 750ms linear;
+  }
+
+  /* As a popup arrives, each spark strikes once at its own random moment, all done within ~4.5s
+     (under 5s, so no pause control is needed: WCAG 2.2.2). While a pointer or keyboard focus is
+     on the popup, they keep striking, each on its own random cycle. */
+  .zest-window[data-variant="popup"][data-entered] .zw-spark {
+    animation: zw-strike 0.5s linear calc(var(--delay, 0s) + 750ms) 1;
+  }
+
+  .zest-window[data-variant="popup"]:is(:hover, :focus-within) .zw-spark {
+    animation: zw-strike-loop var(--period, 5s) linear var(--loop-delay, 0s) infinite;
+  }
+}
+
+/* 0–35%: a 2px band at the middle widens to full width. 35–75%: it opens to full height, flashing
+   once. 75–100%: a slight overshoot settles. */
+@keyframes zw-crt-open {
+  0% { clip-path: inset(calc(50% - 1px) 50%); }
+  35% { clip-path: inset(calc(50% - 1px) 0); filter: brightness(1.6); transform: scale(1, 1); }
+  75% { clip-path: inset(0); filter: brightness(1.15); transform: scale(1.02, 1.02); }
+  100% { clip-path: inset(0); filter: brightness(1); transform: scale(1, 1); }
+}
+
+/* The bright switch-on line, visible through the band while it widens, then gone as the window opens. */
+@keyframes zw-crt-line {
+  0%, 35% { opacity: 1; }
+  60%, 100% { opacity: 0; }
+}
+
+/* The switch-on line itself: hidden at rest; only the entrance animation shows it. */
+.zest-window::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  translate: 0 -50%;
+  background: #fff;
+  box-shadow:
+    0 0 6px 1px var(--color-ice),
+    0 0 18px 4px var(--color-system);
+  opacity: 0;
+  pointer-events: none;
+}
+/* A lightning strike: on, a stutter, a second flare, then gone, in half a second. */
+@keyframes zw-strike {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  25% { opacity: 0.25; }
+  40% { opacity: 0.95; }
+  60% { opacity: 0.15; }
+  100% { opacity: 0; }
+}
+
+/* The same strike in the first ~10% of the cycle (about half a second), then dark for the rest. */
+@keyframes zw-strike-loop {
+  0% { opacity: 0; }
+  1% { opacity: 1; }
+  2.5% { opacity: 0.25; }
+  4% { opacity: 0.95; }
+  6% { opacity: 0.15; }
+  10%, 100% { opacity: 0; }
+}
+
+/* ---------- Header (popups only) ---------- */
+
+.zw-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+}
+
+/* The icon and the title each sit in a neon box: a pale line, a dark glassy fill, a soft cyan halo.
+   The boxes stay Zest blue whatever the tone. */
+.zw-icon-box,
+.zw-title {
+  border: 1.5px solid rgb(214 230 250 / 0.82);
+  background: rgb(8 26 64 / 0.38);
+  box-shadow:
+    0 0 6px rgb(0 191 255 / 0.3),
+    inset 0 0 8px rgb(0 191 255 / 0.16);
+}
+
+.zw-icon-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+}
+
+.zw-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--neon-core);
+  filter:
+    drop-shadow(0 0 1.5px var(--neon-1))
+    drop-shadow(0 0 4px color-mix(in srgb, var(--neon-2) 65%, transparent));
+}
+
+/* Wider than its word, like the reference; shrinks on narrow windows. */
+.zw-title {
+  flex: 0 1 15rem;
+  min-width: 0;
+  min-height: 2.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-wrap: anywhere;
+  margin: 0;
+  /* The left padding adds the trailing letter-spacing's width so the word sits centered. */
+  padding: 0.375rem 1rem 0.375rem calc(1rem + 0.18em);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--neon-core);
+  text-shadow:
+    0 0 3px color-mix(in srgb, var(--neon-1) 95%, transparent),
+    0 0 9px color-mix(in srgb, var(--neon-2) 75%, transparent),
+    0 0 18px color-mix(in srgb, var(--neon-3) 55%, transparent);
+}
+
+/* Keywords: color a word by meaning. Record cards remap these to their -ink colors. */
+.kw { font-weight: 700; }
+.kw-player { color: var(--color-player); }
+.kw-growth { color: var(--color-growth); }
+.kw-reward { color: var(--color-reward); }
+.kw-penalty { color: var(--color-penalty); }
+.kw-system { color: var(--color-system); }
+
+/* ---------- Zest line ---------- */
+
+/* While a line types, zest-motion.ts stacks a hidden full copy in the same cell, so the line
+   holds its final size and nothing below it moves. */
+.zest-line { display: grid; }
+.zest-line > [data-zest-type],
+.zest-line > .zl-ghost {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zl-ghost { visibility: hidden; }
+
+/* ---------- XP bar ---------- */
+
+/* Record cards set --xp-fill and --xp-track to their light-surface colors. */
+.xp-bar {
+  display: grid;
+  gap: 0.375rem;
+}
+.xp-track {
+  height: 0.5rem;
+  background: var(--xp-track, color-mix(in srgb, var(--color-ice) 16%, transparent));
+}
+.xp-fill {
+  display: block;
+  width: var(--fill);
+  height: 100%;
+  background: var(--xp-fill, var(--color-player));
+}
+@media (forced-colors: active) {
+  .xp-track { outline: 1px solid CanvasText; }
+  .xp-fill { forced-color-adjust: none; background: Highlight; }
+}

@@ -1,0 +1,333 @@
+.hero {
+  /* The card's size knob: the desktop card width and its column's max. The headline re-fits on its own. */
+  --card-w: 24rem;
+  display: grid;
+  gap: 2.5rem;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+/* Phones: the card comes first. */
+.hero-card { order: -1; justify-self: center; width: min(100%, 22rem); }
+
+@media (min-width: 1024px) {
+  .hero {
+    /* The card track grows up to --card-w (30vw lets up to 27rem through at 1440px); the copy takes the rest. */
+    grid-template-columns: minmax(0, 1fr) clamp(16rem, 30vw, var(--card-w));
+    align-items: center;
+    gap: 3rem;
+    min-height: 100dvh;
+    padding-block: 4rem;
+  }
+  .hero-card { order: 0; justify-self: end; width: 100%; }
+  .hero-copy { container-type: inline-size; }
+}
+
+/* The spin-drop (hero-motion.ts): only the script sets [data-motion], so without JS everything shows
+   from the first paint. It hides the card, and on wide screens the copy, until the timeline takes
+   them over; the timeline's own inline opacity wins from its first frame. A link tabbed to before
+   the copy fades in shows at once. */
+.hero[data-motion] .hero-card,
+.hero[data-motion="drop-glide"] .hero-copy:not(:focus-within) > * {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+/* hero-motion.ts's pre-draw: before the entrance starts, the hidden card is drawn but invisible
+   (opacity 0.001, like the layers below), its back shown through its front so the back is drawn too
+   (otherwise it is drawn only once it faces the guest, mid-spin). A cold browser's first draw of
+   them took 0.5-0.9s, which used to land on the entrance's first frames. */
+.hero[data-motion] .hero-card:has(> .char-card[data-predraw]) {
+  opacity: 0.001;
+}
+.char-card[data-predraw] .cc-back {
+  backface-visibility: visible;
+}
+
+/* The summoning glow (hero-motion.ts makes it for the entrance and removes it after): a soft light
+   bigger than the card, Zest blue around an ice core. Not a gradient: an ice ellipse whose blurred
+   shadows are drawn once on its own layer; only its scale and opacity animate. */
+.hero[data-motion] .hero-card {
+  position: relative;
+}
+.hero-summon {
+  position: absolute;
+  /* Drawn at a quarter of its size and scaled up 4×: a blur that soft looks the same, and the
+     layer costs a sixteenth to draw. It covers 88% × 84% of the card at full size. */
+  inset: 39.5% 39%;
+  scale: 4;
+  border-radius: 50%;
+  background: var(--color-ice);
+  box-shadow:
+    0 0 9px 4.5px var(--color-ice),
+    0 0 25px 14px rgb(61 155 255 / 0.9),
+    0 0 55px 30px rgb(61 155 255 / 0.45);
+  opacity: 0.001;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* The shockwave (hero-motion.ts): an ice ring that bursts out from behind the card as it settles.
+   Drawn at their full size and only scaled down, so the scaled layer stays crisp. */
+.hero-ring {
+  position: absolute;
+  inset: -23.5% -76%;
+  border-radius: 50%;
+  border: 5px solid #fff;
+  /* Kept light: two big blurred shadows on a layer this size cost a dropped frame at the burst. */
+  box-shadow:
+    0 0 12px 3px var(--color-ice),
+    0 0 28px 6px rgb(61 155 255 / 0.8);
+  /* Not 0: an invisible layer is drawn only when it first shows, which would be the burst's frame.
+     At 0.001 it is drawn as it is made, while the card is still fading in. */
+  opacity: 0.001;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* The energy burst (hero-motion.ts clones Hero.astro's template into it): gold, at the user's
+   request after a gold reference (an exception to Zest blue, for this one moment): a white-hot core, uneven
+   rays longer toward the sides, a flare streak and sparks, flung out from behind the card at the
+   burst. Drawn once (its glow too); only scale, rotate and opacity animate. Pre-drawn like the rings. */
+.hero-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 400%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0.001;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.hero-burst svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 3px #fff8e0) drop-shadow(0 0 12px rgb(255 196 51 / 0.9));
+}
+
+/* The summoning circle (hero-motion.ts clones Hero.astro's template into it): Zest's sigil, brighter
+   than its faint version in the Zest bay. Its own slow turn is off here, so its glow is drawn once
+   and the timeline turns the whole layer. */
+.hero-sigil {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 165%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0.001;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.hero-sigil .zw-sigil {
+  height: 100%;
+  filter: drop-shadow(0 0 6px rgb(61 155 255 / 0.9));
+}
+.hero-sigil .zw-sigil > svg {
+  animation: none;
+}
+.hero-sigil .zw-sigil-lines {
+  stroke: color-mix(in srgb, var(--color-system) 90%, transparent);
+  stroke-width: 1.2;
+}
+.hero-sigil .zw-sigil-rune {
+  stroke: var(--color-ice);
+  stroke-width: 1.2;
+}
+
+/* The foil glare (hero-motion.ts puts it on the card's face, next to the foil, for the entrance
+   only): a narrow band of the foil's own colors that slides across once as the card locks forward.
+   The card face clips it; only its translate and opacity animate. Plain blending, not the hover
+   foil's color-dodge: a moving dodge layer re-blends the whole face every frame (measured: worst
+   frames 83-167ms at 4x CPU slowdown, 17ms without it). */
+.cc-sweep {
+  position: absolute;
+  inset: 0;
+  opacity: 0.001;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 32%,
+    rgb(255 255 255 / 0.22) 44%,
+    rgb(191 224 255 / 0.34) 50%,
+    rgb(125 211 252 / 0.2) 56%,
+    transparent 68%
+  );
+  will-change: transform, opacity;
+}
+
+/* Reduced motion: no spin, no glide; both columns just fade in where they rest, and end visible. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy,
+  .hero-card {
+    animation: hero-fade-in 0.4s ease-out both;
+  }
+}
+@keyframes hero-fade-in {
+  from { opacity: 0; }
+}
+
+.ht {
+  font-family: var(--font-display);
+  font-weight: 700;
+  /* Sized so "TO AI-POWERED" stays on one line: it is the widest line (about 8em). */
+  font-size: clamp(2.25rem, 10.5vw, 3.5rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.ht-line { display: block; white-space: nowrap; }
+.ht-accent { color: var(--color-player); white-space: nowrap; }
+
+/* Hover glitch (headline-glitch.ts splits the letters only for a mouse with motion allowed). Colors
+   from the user's glitch reference. The letter tears: it is cut into horizontal strips that slide
+   sideways on their own, furthest at the cursor's height. Red and cyan copies tear behind it and
+   streak lines shoot through. ~0.4s, one letter at a time. */
+.ht {
+  --glitch-red: #ff2a55;
+  --glitch-cyan: #19e6c8;
+  position: relative;
+}
+
+.ht-char {
+  position: relative;
+  isolation: isolate;
+}
+
+/* While torn, the whole letter is hidden (its color kept for the strips) and its strips show. */
+.ht-char[data-glitch] {
+  -webkit-text-fill-color: transparent;
+}
+
+.ht-strip {
+  position: absolute;
+  inset: 0;
+  -webkit-text-fill-color: currentColor;
+  pointer-events: none;
+  animation: ht-strip 380ms steps(1, end) both;
+}
+
+/* Each strip's offsets (--a to --d) are set per strip by the script. */
+@keyframes ht-strip {
+  0% { translate: var(--a) 0; }
+  25% { translate: var(--b) 0; }
+  50% { translate: var(--c) 0; }
+  75% { translate: var(--d) 0; }
+  100% { translate: 0 0; }
+}
+
+.ht-char[data-glitch]::before,
+.ht-char[data-glitch]::after {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  -webkit-text-fill-color: currentColor;
+  pointer-events: none;
+}
+
+.ht-char[data-glitch]::before {
+  color: var(--glitch-red);
+  animation: ht-tear-red 380ms steps(1, end) both;
+}
+
+.ht-char[data-glitch]::after {
+  color: var(--glitch-cyan);
+  animation: ht-tear-cyan 380ms steps(1, end) both;
+}
+
+@keyframes ht-tear-red {
+  0% { translate: -0.08em 0.01em; clip-path: inset(8% 0 52% 0); }
+  20% { translate: -0.05em 0; clip-path: inset(48% 0 18% 0); }
+  40% { translate: -0.1em 0; clip-path: inset(0 0 68% 0); }
+  60% { translate: -0.05em 0; clip-path: inset(30% 0 30% 0); }
+  80% { translate: -0.03em 0; clip-path: inset(0); }
+  100% { translate: 0 0; clip-path: inset(0); opacity: 0; }
+}
+
+@keyframes ht-tear-cyan {
+  0% { translate: 0.07em -0.01em; clip-path: inset(46% 0 12% 0); }
+  20% { translate: 0.1em 0; clip-path: inset(0 0 60% 0); }
+  40% { translate: 0.05em 0; clip-path: inset(55% 0 5% 0); }
+  60% { translate: 0.08em 0; clip-path: inset(18% 0 48% 0); }
+  80% { translate: 0.03em 0; clip-path: inset(0); }
+  100% { translate: 0 0; clip-path: inset(0); opacity: 0; }
+}
+
+.ht-streak {
+  position: absolute;
+  height: max(2px, 0.04em);
+  pointer-events: none;
+  animation: ht-streak 300ms steps(1, end) both;
+}
+
+@keyframes ht-streak {
+  0% { opacity: 0; translate: 0 0; }
+  15% { opacity: 1; translate: -0.15em 0; }
+  50% { opacity: 1; translate: 0.2em 0; }
+  85% { opacity: 0.6; translate: 0.05em 0; }
+  100% { opacity: 0; }
+}
+
+@media (min-width: 640px) { .ht { font-size: clamp(3rem, 8vw, 4.5rem); } }
+
+/* 12.5cqi: "TO AI-POWERED" is 7.7em, so it fills the column; capped at the 6rem display max. */
+@media (min-width: 1024px) { .ht { font-size: min(6rem, 12.5cqi); } }
+
+.hero-desc {
+  max-width: 60ch;
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 2rem;
+}
+
+.btn-primary,
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6.5rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 1.25rem;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.btn-primary {
+  background: var(--color-system);
+  color: var(--color-panel);
+  border: 1px solid var(--color-system);
+}
+.btn-primary:hover { background: var(--color-ice); border-color: var(--color-ice); }
+.btn-primary:active { background: var(--color-text); }
+
+/* The gate intro's outlined button: sharp, thin ice border, dark fill. */
+.btn-outline {
+  border: 1px solid var(--color-ice);
+  background: rgb(11 20 36 / 0.85);
+  color: var(--color-text);
+}
+.btn-outline:hover { background: rgb(61 155 255 / 0.18); }
+.btn-outline:active { background: rgb(61 155 255 / 0.3); }
+
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ice);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.hero-link:hover { color: var(--color-text); }

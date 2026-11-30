@@ -1,0 +1,41 @@
+---
+import "../../styles/record-card.css";
+
+interface Props {
+  title: string;
+  headingLevel?: 1 | 2 | 3;
+  footLabel?: string;
+  id?: string;
+  class?: string;
+}
+
+const { title, headingLevel = 2, footLabel, id, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
+const headingId = `${id ?? `rc-${crypto.randomUUID().slice(0, 8)}`}-title`;
+const hasBadge = Astro.slots.has("badge");
+const hasFoot = Astro.slots.has("foot");
+---
+
+<section class:list={["record-card", className]} id={id} aria-labelledby={headingId}>
+  <div class="rc-top" data-badge={hasBadge ? "" : undefined}>
+    {
+      hasBadge && (
+        <span class="rc-hex" aria-hidden="true">
+          <slot name="badge" />
+        </span>
+      )
+    }
+    <Heading id={headingId} class="rc-title">{title}</Heading>
+  </div>
+  <div class="rc-body">
+    <slot />
+  </div>
+  {
+    hasFoot && (
+      <div class="rc-foot">
+        {footLabel && <p class="rc-foot-label">{footLabel}</p>}
+        <slot name="foot" />
+      </div>
+    )
+  }
+</section>

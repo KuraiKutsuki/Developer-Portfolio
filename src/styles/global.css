@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+/* static: always emit every color variable, since component CSS files read them directly. */
+@theme static {
+  /* Only the project's own colors exist; Tailwind's default palette is cleared. */
+  --color-*: initial;
+
+  /* Background and dark surface */
+  --color-nebula: #222b40;
+  --color-nebula-light: #34405c;
+  --color-nebula-edge: #141a28;
+  --color-panel: #0b1424;
+  --color-system: #3d9bff;
+  --color-ice: #bfe0ff;
+  --color-text: #e8f1ff;
+  --color-muted: #8fa6c4;
+  --color-player: #ff8c2e;
+  --color-growth: #3ddc84;
+  --color-reward: #ffd84d;
+  --color-penalty: #ff5a6a;
+  --color-violet: #b98cff; /* rank A only: 7.25:1 on panel */
+
+  /* Light surface (record cards) */
+  --color-card: #e6eaf0;
+  --color-card-edge: #c9d0db;
+  --color-card-ink: #1b2233;
+  --color-card-muted: #4a5468;
+  --color-card-foot: #5e6579;
+  --color-card-foot-ink: #f1f4f8;
+  --color-player-ink: #a64b09; /* 4.79:1 on card, 4.52:1 on its shaded bottom (#B4520A was 4.19:1) */
+  --color-growth-ink: #0b7048;
+  --color-link-ink: #1f63c4;
+  --color-reward-ink: #8a5a00;
+  --color-violet-ink: #6b3fc4; /* rank A only: 5.24:1 on the card's shaded bottom */
+}
+
+/* inline: the font variables are set at runtime by Astro's <Font>, so utilities must reference them directly. */
+@theme inline {
+  --font-display: var(--font-chakra);
+  --font-body: var(--font-atkinson);
+  --font-mono: var(--font-martian);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-nebula);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    scrollbar-color: var(--color-muted) var(--color-nebula-edge);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgb(61 155 255 / 0.25);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* Static CSS nebula: three cloud gradients, an SVG-noise cloud layer, a few faint stars. */
+  body {
+    min-height: 100dvh;
+    isolation: isolate;
+    background-image:
+      radial-gradient(ellipse 60% 45% at 72% 28%, rgb(150 170 205 / 0.35), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 20% 75%, rgb(120 140 180 / 0.22), transparent 70%),
+      radial-gradient(ellipse 90% 70% at 50% 50%, var(--color-nebula-light) 0%, var(--color-nebula) 60%, var(--color-nebula-edge) 100%);
+    background-attachment: fixed;
+  }
+
+  /* Event light (the hero entrance's rings and sigil, the card's lightning) may reach past the
+     screen; clip it at the page instead of letting scrollbars pop in and shift everything. Clip, not
+     hidden: no scroll container, so sticky and the page scroll work as before. */
+  main {
+    overflow: clip;
+  }
+
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  body::before {
+    opacity: 0.32;
+    mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045' numOctaves='5' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .75  0 0 0 0 .8  0 0 0 0 .92  0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+    background-size: cover;
+  }
+
+  body::after {
+    opacity: 0.5;
+    background-image:
+      radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 33% 62%, #fff, transparent),
+      radial-gradient(1px 1px at 58% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 81% 44%, #fff, transparent),
+      radial-gradient(1px 1px at 91% 83%, #fff, transparent), radial-gradient(1px 1px at 46% 88%, #fff, transparent),
+      radial-gradient(1px 1px at 7% 52%, #fff, transparent), radial-gradient(1px 1px at 68% 70%, #fff, transparent);
+  }
+
+  /* Light record cards set --focus-ring to link-ink: system blue is under 3:1 on card. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring, var(--color-system));
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-system);
+    color: var(--color-panel);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-system);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+}

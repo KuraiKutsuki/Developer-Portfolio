@@ -1,0 +1,36 @@
+---
+// Zest's magic circle: the diamond-and-rings base and two rune rings. Decorative only.
+import "../../styles/sigil.css";
+import { rng, rune } from "../../lib/lightning";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const rand = rng(Math.floor(Math.random() * 2 ** 31));
+
+// The magic circle's two rune rings: [radius, glyph count, scale].
+const runeRings = ([[91.5, 30, 0.62], [49, 16, 0.48]] as const).map(([r, n, s]) =>
+  Array.from({ length: n }, (_, i) => ({ d: rune(rand), t: `rotate(${(i * 360) / n} 100 100) translate(100 ${100 - r}) scale(${s})` })),
+);
+---
+
+<span class:list={["zw-sigil", className]} aria-hidden="true">
+  <svg class="zw-sigil-base" viewBox="0 0 200 200">
+    <path
+      class="zw-sigil-lines"
+      d="M100 5L195 100L100 195L5 100Z M100 30L170 100L100 170L30 100Z M67.5 67.5H132.5V132.5H67.5Z M100 54L146 100L100 146L54 100Z M100 5V195M5 100H195"
+    />
+    <circle class="zw-sigil-lines" cx="100" cy="100" r="95" />
+    <circle class="zw-sigil-lines" cx="100" cy="100" r="88" />
+    <circle class="zw-sigil-lines" cx="100" cy="100" r="52" />
+    <circle class="zw-sigil-lines" cx="100" cy="100" r="46" />
+    <circle class="zw-sigil-lines" cx="100" cy="100" r="22" />
+  </svg>
+  {runeRings.map((ring, i) => (
+    <svg class:list={["zw-sigil-ring", i ? "zw-sigil-ring-inner" : "zw-sigil-ring-outer"]} viewBox="0 0 200 200">
+      {ring.map((g) => <path class="zw-sigil-rune" d={g.d} transform={g.t} />)}
+    </svg>
+  ))}
+</span>

@@ -1,0 +1,111 @@
+---
+// Dark quest card for the projects page: the project's art leads, then its rank and title, skills,
+// a few facts and a short brief.
+import "../../styles/record-card.css";
+import "../../styles/quest-card.css";
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { RANK_XP, type Rank } from "../../lib/leveling";
+import RankBadge from "./RankBadge.astro";
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  rank: Rank;
+  status: "cleared" | "in-progress";
+  skills: string[];
+  facts?: [label: string, value: string][];
+  brief: string;
+  href?: string;
+  cover?: ImageMetadata;
+  coverAlt?: string;
+  headingLevel?: 2 | 3;
+  id?: string;
+}
+
+const { title, subtitle, rank, status, skills, facts, brief, href, cover, coverAlt = "", headingLevel = 2, id } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const headingId = `${id ?? `qc-${crypto.randomUUID().slice(0, 8)}`}-title`;
+const xp = RANK_XP[rank].toLocaleString("en-US");
+---
+
+<article class="quest-card" id={id} aria-labelledby={headingId} data-status={status}>
+  <div class="qc-art">
+    {
+      cover ? (
+        <Image src={cover} alt={coverAlt} widths={[400, 800]} sizes="(min-width: 1024px) 380px, 100vw" />
+      ) : (
+        <span class="qc-art-empty" aria-hidden="true">
+          <span class="rc-hex">
+            <slot name="icon" />
+          </span>
+        </span>
+      )
+    }
+    <p class="qc-status">{status === "cleared" ? "Cleared" : "In progress"}</p>
+    {
+      status === "cleared" ? (
+        <p class="qc-xp">
+          {xp} XP<span class="sr-only"> earned</span>
+        </p>
+      ) : (
+        // Not earned yet: a dashed, dimmer chip that names it a reward.
+        <p class="qc-xp" data-pending>
+          <span class="qc-xp-label">Reward</span> {xp} XP<span class="sr-only"> when cleared</span>
+        </p>
+      )
+    }
+    {
+      href && (
+        // Mouse-only twin of the title link (the title link is the one keyboards and screen readers get),
+        // so hovering the magnifier plays its own animation and clicking it still opens the quest.
+        <a class="qc-open" href={href} tabindex="-1" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <defs>
+              <clipPath id={`${headingId}-lens`}>
+                <circle cx="10.5" cy="10.5" r="5.1" />
+              </clipPath>
+            </defs>
+            <g class="qc-glass">
+              <circle cx="10.5" cy="10.5" r="6" />
+              <path d="M15 15l5 5" />
+              <g clip-path={`url(#${headingId}-lens)`}>
+                <g transform="rotate(35 10.5 10.5)">
+                  <rect class="qc-glint" x="0" y="0" width="2.6" height="22" fill="currentColor" stroke="none" />
+                </g>
+              </g>
+            </g>
+          </svg>
+        </a>
+      )
+    }
+  </div>
+
+  <div class="qc-head">
+    <RankBadge rank={rank} showXp={false} />
+    <div class="qc-name">
+      <Heading id={headingId} class="qc-title">{href ? <a class="qc-link" href={href}>{title}</a> : title}</Heading>
+      {subtitle && <p class="qc-sub">{subtitle}</p>}
+    </div>
+  </div>
+
+  <ul class="qc-skills" aria-label="Skills" translate="no">
+    {skills.map((skill) => <li>{skill}</li>)}
+  </ul>
+
+  {
+    facts && facts.length > 0 && (
+      <dl class="qc-facts">
+        {facts.map(([label, value]) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  <p class="qc-brief-label">Brief</p>
+  <p class="qc-brief">{brief}</p>
+</article>
