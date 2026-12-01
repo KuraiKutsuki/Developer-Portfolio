@@ -33,7 +33,7 @@
 }
 
 /* The magic circle turns slowly: the diamond one way, the rune rings each at their own pace. */
-@media (prefers-reduced-motion: no-preference) {
+html[data-motion-level="full"] {
   .zw-sigil-base { animation: zw-turn 180s linear infinite; }
   .zw-sigil-ring-outer { animation: zw-turn 120s linear infinite reverse; }
   .zw-sigil-ring-inner { animation: zw-turn 75s linear infinite; }

@@ -16,7 +16,8 @@
 // grows and dissolves.
 // All of these layers are made here and removed at the end, so none exists without JS.
 // Once per session (tab): sessionStorage remembers it from the moment it starts.
-// Nothing under reduced motion (hero.css fades both columns in) or without JS; nothing either if
+// Only at the Full motion level (Reduced: hero.css fades both columns in; Off: shown at once), never
+// without JS; nothing either if
 // the card is off-screen at load (a reload mid-page).
 // Hero.astro's inline script hides the hero ([data-motion]) before first paint, so the settled card
 // never flashes; this takes over from it. If the module never loads, that script reveals the hero
@@ -28,6 +29,7 @@
 // the gate script is running (it may wait on the guest for long), so the fallback stands down.
 import { createTimeline, stagger, type Timeline } from "animejs";
 import { DROP_SHARE, heroEntrance } from "./hero-entrance";
+import { motionLevel } from "./settings";
 
 const HOLD_SHARE = 0.18; // the beat face up before the glide (about 250ms of the full entrance)
 const START_SCALE = 0.55;
@@ -63,7 +65,11 @@ export function initHeroMotion(): void {
   undo?.();
   undo = undefined;
   if (!hero || !armed) return;
-  const reveal = () => delete hero.dataset.motion;
+  // Every way out of the entrance comes through here; it also lets the nav bar in (nav.css).
+  const reveal = () => {
+    delete hero.dataset.motion;
+    delete document.documentElement.dataset.heroEntering;
+  };
   const copy = hero.querySelector<HTMLElement>(".hero-copy");
   const slot = hero.querySelector<HTMLElement>(".hero-card");
   const card = slot?.querySelector<HTMLElement>(".char-card");
@@ -71,7 +77,7 @@ export function initHeroMotion(): void {
   if (!copy || !slot || !card || !inner) return void reveal();
 
   const state = {
-    reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+    reduced: motionLevel() !== "full",
     introOn: document.documentElement.dataset.intro === "on",
     wide: matchMedia("(min-width: 1024px)").matches,
     seen: seen(),
@@ -137,8 +143,8 @@ export function initHeroMotion(): void {
     if (tl) return; // the gate's event and the fallback start it once between them
     clearTimeout(predrawTimer);
     markSeen(); // now, not at the end, so leaving mid-entrance doesn't replay it
-    // The guest chose motion Off at the gate: the card rests in place.
-    if (!motion) return finish();
+    // The guest lowered the motion level during the gate (its phone switch): the card rests in place.
+    if (!motion || motionLevel() !== "full") return finish();
     predraw(); // a no-op unless the gate ended before its quiet moment came
     delete card.dataset.predraw; // the back hides its backface again, for the spin
     // A skipped gate never showed the zoom the full entrance comes out of: play the short one.

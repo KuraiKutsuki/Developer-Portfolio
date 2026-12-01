@@ -335,7 +335,7 @@
 
 /* ---------- Motion: only once JS has marked the window, only when motion is welcome ---------- */
 
-@media (prefers-reduced-motion: no-preference) {
+html:not([data-motion-level="off"]) {
   /* Every Zest window (popup or strip) switches on like an old TV: a bright line stretches across
      the middle, the window opens up and down from it with one brief flash, and it settles from a
      slight overshoot. Fill is "backwards" only, so the clip lifts when it ends and glows aren't cut off. */

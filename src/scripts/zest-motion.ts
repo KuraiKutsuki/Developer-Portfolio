@@ -1,6 +1,7 @@
 // Entrance motion for Zest windows, record cards and typed Zest lines. Content is fully visible
 // without this script; it only marks windows and cards so CSS can hold each one back until it
 // enters, and empties lines just before typing them back in.
+import { motionLevel } from "./settings";
 
 const TYPE_MS = 28;
 
@@ -64,7 +65,7 @@ function prepareLine(el: HTMLElement): () => void {
 export function initZestMotion(): void {
   finishAll();
   observer?.disconnect();
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (motionLevel() === "off") return;
 
   // What to run when each observed element first comes into view.
   const onEnter = new Map<Element, () => void>();

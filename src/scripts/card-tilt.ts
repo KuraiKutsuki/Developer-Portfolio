@@ -1,14 +1,20 @@
 // The character card's holographic tilt and foil shimmer, from the user's card mock: the card leans
 // toward the mouse (up to 7°) and the foil sheen follows it. A sanctioned exception to the
 // glow-at-rest rule (the user's call, 2026-11-29). Mouse only, so touch scrolling never tilts it;
-// nothing at all under reduced motion or without JS.
+// only at the Full motion level, never without JS.
+import { motionLevel } from "./settings";
 
 let controller: AbortController | undefined;
 
 export function initCardTilt(): void {
   controller?.abort();
   controller = new AbortController();
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // A re-run (the motion level changed) first clears the last run's marks.
+  for (const card of document.querySelectorAll<HTMLElement>(".char-card")) {
+    delete card.dataset.tilt;
+    for (const v of ["--tilt-x", "--tilt-y", "--foil-x", "--foil-y"]) card.style.removeProperty(v);
+  }
+  if (motionLevel() !== "full") return;
   const { signal } = controller;
 
   for (const card of document.querySelectorAll<HTMLElement>(".char-card")) {

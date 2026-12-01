@@ -4,8 +4,8 @@
 // - No: the screen darkens, the window glitches with lightning, a red warning holds 0.8s, then the
 //   window switches back on with only Yes.
 // - Skip and Esc end it at once. It plays once ever ("zest-intro-seen").
-// Motion level: the OS reduced-motion setting wins (Off: fades only, no glitch); phones pick it with
-// the popup's switch (default Reduced: a lighter gate); desktop is Full.
+// Motion level: the site-wide setting (settings.ts; Off: fades only, no glitch; Reduced: a lighter
+// gate). Phones also get a switch in the popup, which saves to the same setting.
 // The gate → hero contract: html[data-intro] leaves "on" before zest:gate-done is dispatched, and
 // zest:gate-done fires exactly once per page, with detail.skipped true for Skip, Esc and an intro
 // that was not shown (so hero-motion.ts plays its short entrance), and detail.motion false when the
@@ -13,21 +13,13 @@
 // gate is running, so its fallback for a gate script that never loads stands down.
 import { createTimeline, type Timeline } from "animejs";
 import { GATE_FRAGMENT } from "./gate-shader";
+import { PHONE_QUERY, type Motion } from "../lib/settings";
+import { motionLevel, saveSettings } from "./settings";
 
 const SEEN_KEY = "zest-intro-seen"; // GateIntro.astro's inline script reads it too
-const MOTION_KEY = "zest-intro-motion";
 const FADE_MS = 400; // the overlay's fade out, gate-intro.css
 
-type Motion = "full" | "reduced" | "off";
-
 // localStorage can throw (some privacy modes); then nothing is remembered.
-const load = (key: string) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
 const save = (key: string, value: string) => {
   try {
     localStorage.setItem(key, value);
@@ -69,13 +61,12 @@ export function initGateIntro(): void {
   const behind = [...document.querySelectorAll<HTMLElement>("body > :not(main, script), main > :not(.zg, script)")];
   behind.forEach((el) => (el.inert = true));
 
-  const osReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const isPhone = matchMedia("(pointer: coarse) and (max-width: 820px)").matches;
+  let motion = motionLevel();
+  const isPhone = matchMedia(PHONE_QUERY).matches; // only shows the switch
   // gate-intro.css holds the window closed from the first paint until its switch-on. zest-motion's
   // init runs in this same astro:page-load, after this one; if it never marked the window (its
   // module failed), show the window plainly rather than leave the guest a blank gate.
-  setTimeout(() => osReduced || win.dataset.motion === "ready" || (win.dataset.entered = ""));
-  let motion: Motion = osReduced ? "off" : isPhone ? ((load(MOTION_KEY) as Motion | null) ?? "reduced") : "full";
+  setTimeout(() => motion === "off" || win.dataset.motion === "ready" || (win.dataset.entered = ""));
   if (isPhone) {
     zg.dataset.mobile = "";
     for (const r of zg.querySelectorAll<HTMLInputElement>('input[name="zg-motion"]')) {
@@ -84,7 +75,7 @@ export function initGateIntro(): void {
         "change",
         () => {
           motion = r.value as Motion;
-          save(MOTION_KEY, motion);
+          saveSettings({ motion });
         },
         { signal },
       );

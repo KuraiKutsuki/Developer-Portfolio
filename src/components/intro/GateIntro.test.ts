@@ -19,7 +19,9 @@ describe("GateIntro", () => {
     // The question describes the dialog.
     const desc = root.match(/aria-describedby="([^"]+)"/)![1];
     expect(html).toMatch(new RegExp(`id="${desc}"[^>]*>\\s*<p class="zest-line`));
+    // Yes and No keep the gate's own outlined buttons, not the pages' family 4 ones.
     for (const name of ["Yes", "No", "Skip intro"]) expect(html).toMatch(new RegExp(`<button[^>]*type="button"[^>]*>\\s*${name}\\s*</button>`));
+    expect(html).not.toContain("fb-label");
   });
 
   it("speaks the three Zest lines, with guest and Player's as Keywords", async () => {
@@ -61,8 +63,8 @@ describe("GateIntro", () => {
 
   it("holds the window closed from the first paint, keyed to the pre-paint attribute, not to a module", () => {
     // Motion: closed until the switch-on (zest-motion's [data-entered]) opens it.
-    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*html\[data-intro="on"\] \.zg-window:not\(\[data-entered\]\)\s*\{\s*clip-path:\s*inset\(50%\)/);
-    // Reduced motion: no switch-on; the window fades in on its own, in CSS.
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*html\[data-intro="on"\] \.zg-window\s*\{\s*animation:\s*zg-fade-in/);
+    expect(css).toMatch(/html\[data-intro="on"\]:not\(\[data-motion-level="off"\]\) \.zg-window:not\(\[data-entered\]\)\s*\{\s*clip-path:\s*inset\(50%\)/);
+    // Motion Off: no switch-on; the window fades in on its own, in CSS.
+    expect(css).toMatch(/html\[data-intro="on"\]\[data-motion-level="off"\] \.zg-window\s*\{\s*animation:\s*zg-fade-in/);
   });
 });

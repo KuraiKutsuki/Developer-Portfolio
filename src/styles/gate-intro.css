@@ -88,7 +88,8 @@ main[tabindex="-1"]:focus { outline: none; }
   .zg .zg-window .zw-inner { padding: 1.75rem 2.25rem; }
 }
 
-/* Outlined buttons from the user's reference: sharp, thin ice border, dark fill, together in the middle. */
+/* Outlined buttons from the user's reference: sharp, thin ice border, dark fill, together in the middle.
+   The gate keeps its own buttons; the family 4 buttons are for the pages (the user, 2026-11-30). */
 .zg-actions { display: flex; justify-content: center; gap: 3rem; }
 .zg-btn {
   min-width: 5.5rem;
@@ -102,10 +103,10 @@ main[tabindex="-1"]:focus { outline: none; }
   font-weight: 600;
   letter-spacing: 0.04em;
   cursor: pointer;
-  transition: background-color 150ms ease;
 }
+html:not([data-motion-level="off"]) .zg-btn { transition: background-color 150ms ease; }
 @media (pointer: coarse) { .zg-btn { min-height: 2.75rem; } }
-.zg-btn:hover { background: rgb(61 155 255 / 0.18); }
+@media (hover: hover) { .zg-btn:hover { background: rgb(61 155 255 / 0.18); } }
 .zg-btn:active { background: rgb(61 155 255 / 0.3); }
 
 .zg-skip {
@@ -223,18 +224,14 @@ main[tabindex="-1"]:focus { outline: none; }
 /* The popup is hidden from the very first paint, before any module has run: the gate's dark screen
    shows first and the window's TV switch-on (zest-motion.ts sets [data-entered]) reveals it. The
    same hold as zest-window.css's, keyed to the head script's attribute instead of a module's. */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-intro="on"] .zg-window:not([data-entered]) { clip-path: inset(50%); }
-}
-/* Reduced motion: no switch-on; the window fades in instead. */
-@media (prefers-reduced-motion: reduce) {
-  html[data-intro="on"] .zg-window { animation: zg-fade-in 400ms ease-out both; }
-}
+html[data-intro="on"]:not([data-motion-level="off"]) .zg-window:not([data-entered]) { clip-path: inset(50%); }
+/* Motion Off: no switch-on; the window fades in instead. */
+html[data-intro="on"][data-motion-level="off"] .zg-window { animation: zg-fade-in 400ms ease-out both; }
 @keyframes zg-fade-in {
   from { opacity: 0; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+html:not([data-motion-level="off"]) {
   /* The gate's bolts start in turn between 8% and about 61% of its span (the open, the hold and the
      zoom's start); the last is done by about 77%, before the zoom gets big (gate-intro.ts then drops
      their layer). Each shoots out from the vortex and flickers like real lightning. The phone's

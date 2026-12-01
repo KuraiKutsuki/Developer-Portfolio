@@ -5,7 +5,8 @@
   gap: 2.5rem;
   max-width: 76rem;
   margin-inline: auto;
-  padding: 2.5rem 1.5rem 4rem;
+  /* The top clears the fixed nav bar (nav.css). */
+  padding: 5.5rem 1.5rem 4rem;
 }
 /* Phones: the card comes first. */
 .hero-card { order: -1; justify-self: center; width: min(100%, 22rem); }
@@ -157,8 +158,9 @@
   will-change: transform, opacity;
 }
 
-/* Reduced motion: no spin, no glide; both columns just fade in where they rest, and end visible. */
-@media (prefers-reduced-motion: reduce) {
+/* Reduced motion level: no spin, no glide; both columns just fade in where they rest, and end
+   visible. At Off they show at once. */
+html[data-motion-level="reduced"] {
   .hero-copy,
   .hero-card {
     animation: hero-fade-in 0.4s ease-out both;
@@ -286,48 +288,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1rem;
+  /* Room for a pointed-at button's frame pieces, which show 6px outside its plate (frame-button.css). */
+  gap: 1rem 1.25rem;
   margin-top: 2rem;
 }
 
-.btn-primary,
-.btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 6.5rem;
-  min-height: 2.75rem;
-  padding: 0.3rem 1.25rem;
-  font-family: var(--font-display);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  transition: background-color 150ms ease, border-color 150ms ease;
+/* The next-section cue, centered at the hero's foot (inside its bottom padding). Hidden with the rest
+   during the spin-drop, it comes back as the hero settles. */
+.hero { position: relative; }
+.hero-next {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  translate: -50% 0;
 }
-.btn-primary {
-  background: var(--color-system);
-  color: var(--color-panel);
-  border: 1px solid var(--color-system);
-}
-.btn-primary:hover { background: var(--color-ice); border-color: var(--color-ice); }
-.btn-primary:active { background: var(--color-text); }
-
-/* The gate intro's outlined button: sharp, thin ice border, dark fill. */
-.btn-outline {
-  border: 1px solid var(--color-ice);
-  background: rgb(11 20 36 / 0.85);
-  color: var(--color-text);
-}
-.btn-outline:hover { background: rgb(61 155 255 / 0.18); }
-.btn-outline:active { background: rgb(61 155 255 / 0.3); }
-
-.hero-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--color-ice);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-.hero-link:hover { color: var(--color-text); }
+.hero[data-motion] .hero-next { opacity: 0; }
+html:not([data-motion-level="off"]) .hero-next { transition: opacity 400ms ease; }

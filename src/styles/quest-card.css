@@ -58,8 +58,8 @@
   opacity: 1;
 }
 
-/* Reduced motion still shows the glow, just without the fade. */
-@media (prefers-reduced-motion: no-preference) {
+/* Motion Off still shows the glow, just without the fade. */
+html:not([data-motion-level="off"]) {
   /* A gentle ease (no fast start), so the light swells instead of snapping on. */
   .quest-card::before,
   .quest-card::after {
@@ -256,7 +256,8 @@
   opacity: 0;
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) {
+  html:not([data-motion-level="off"]) {
   .qc-open:hover .qc-glass {
     animation: qc-bounce 900ms cubic-bezier(0.37, 0, 0.25, 1);
   }
@@ -264,6 +265,7 @@
   .qc-open:hover .qc-glint {
     animation: qc-glint 900ms cubic-bezier(0.37, 0, 0.25, 1);
   }
+}
 }
 
 /* A light strip sweeps across the lens in the first ~third, then is gone. */

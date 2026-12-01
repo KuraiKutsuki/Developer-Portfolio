@@ -1,0 +1,35 @@
+---
+// Family 4 "broken frame" button: a solid plate with a stepped top edge and two loose frame pieces
+// at its top-right and bottom-left corners (frame-button.css). A link with href, else a button.
+import "../../styles/frame-button.css";
+
+interface Props {
+  href?: string;
+  variant?: "primary" | "secondary";
+  /** "sm" is the gate's smaller size. */
+  size?: "md" | "sm";
+  download?: boolean;
+  type?: "button" | "submit";
+  class?: string;
+  [attr: string]: unknown;
+}
+
+const { href, variant = "secondary", size = "md", download, type, class: extra, ...rest } = Astro.props;
+const className = ["fb", `fb-${variant}`, `fb-${size}`, extra].filter(Boolean).join(" ");
+---
+
+{
+  href ? (
+    <a href={href} download={download} class={className} {...rest}>
+      <span class="fb-label"><slot /></span>
+      <span class="fb-piece fb-piece-tr" aria-hidden="true" />
+      <span class="fb-piece fb-piece-bl" aria-hidden="true" />
+    </a>
+  ) : (
+    <button type={type ?? "button"} class={className} {...rest}>
+      <span class="fb-label"><slot /></span>
+      <span class="fb-piece fb-piece-tr" aria-hidden="true" />
+      <span class="fb-piece fb-piece-bl" aria-hidden="true" />
+    </button>
+  )
+}

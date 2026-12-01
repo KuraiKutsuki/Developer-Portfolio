@@ -5,6 +5,7 @@
 // Only with a mouse (hover and a fine pointer) and with motion allowed. The headline stays plain text
 // in the HTML; splitText splits it here and keeps a hidden whole copy for screen readers.
 import { splitText } from "animejs";
+import { motionLevel } from "./settings";
 
 const STRIPS = 5;
 const STREAK_COLORS = ["var(--glitch-red)", "var(--glitch-cyan)", "#ffffff"];
@@ -18,7 +19,7 @@ export function initHeadlineGlitch(): void {
   split = undefined;
   const headline = document.querySelector<HTMLElement>(".ht");
   if (!headline) return;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (motionLevel() !== "full") return;
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
   controller = new AbortController();

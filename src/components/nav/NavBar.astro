@@ -1,0 +1,72 @@
+---
+// The P2 "broken frame" nav bar (nav.css, nav.ts): Zest's mark with the Player's name and role, the
+// five home sections, the theme switch and the settings gear on one family 4 plate, fixed at the top. It persists across page changes.
+// Without JS the links still work and wrap on phones; the switch, the gear and the phone menu button never show.
+import "../../styles/frame-button.css";
+import "../../styles/nav.css";
+import { sections } from "../../data/nav";
+import { player } from "../../data/player";
+import SettingsPanel from "./SettingsPanel.astro";
+
+// First and last name only: the full name is on the hero card.
+const words = player.name.split(" ");
+const shortName = `${words[0]} ${words.at(-1)}`;
+---
+
+<header class="nav" transition:persist>
+  <nav class="nav-bar" aria-label="Sections">
+    <span class="fb-piece fb-piece-tr" aria-hidden="true"></span>
+    <span class="fb-piece fb-piece-bl" aria-hidden="true"></span>
+    <a class="nav-mark" href="/#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path d="M14 3h4v3.6h3.6v3.6h3.6v3.6h3.6v4h-3.6v3.6h-3.6v3.6h-3.6v3.6h-4v-3.6h-3.6v-3.6h-3.6v-3.6h-3.6v-4h3.6v-3.6h3.6v-3.6h3.6Z" fill="var(--color-panel)" stroke="var(--color-system)" stroke-width="2.2"></path>
+        <path d="M10.2 10.2H21.8L10.2 21.8H21.8" fill="none" stroke="var(--color-panel)" stroke-width="5.4" stroke-linecap="square"></path>
+        <path d="M10.2 10.2H21.8L10.2 21.8H21.8" fill="none" stroke="var(--color-player)" stroke-width="3.1" stroke-linecap="square"></path>
+      </svg>
+      <span class="nav-id">
+        <span class="nav-who">
+          <span class="nav-name" translate="no">{shortName}</span>
+          <span class="nav-sep" aria-hidden="true"></span>
+          <span class="nav-role">{player.className}</span>
+        </span>
+        <span class="nav-system"><span class="nav-zest" translate="no">Zest</span> System</span>
+      </span>
+    </a>
+    <span class="nav-div" aria-hidden="true"></span>
+    <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-list">
+      <span class="nav-menu-label">Menu</span>
+      <svg class="nav-caret" viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1.5L6 6.5L11 1.5"></path></svg>
+    </button>
+    <ul class="nav-list" id="nav-list">
+      {sections.map((s) => (
+        <li>
+          <a class="nav-tab" href={`/#${s.id}`} data-section={s.id}>
+            {/* The hover roll: the label slides up and a copy rolls in under it (nav.css). */}
+            <span class="nav-roll"><span>{s.label}</span><span aria-hidden="true">{s.label}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <span class="nav-div" aria-hidden="true"></span>
+    {/* Shows the theme it switches to: the sun while dark, the moon while light. The word stays
+         "Theme" either way, so it always sits inside the button's name ("Light theme"). */}
+    <button class="nav-icon nav-theme" type="button" aria-label="Light theme" aria-pressed="false" hidden>
+      <svg class="nav-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"></path>
+      </svg>
+      <svg class="nav-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z"></path>
+      </svg>
+      <span class="nav-sub" aria-hidden="true">Theme</span>
+    </button>
+    <button class="nav-icon nav-gear" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M10.3 2.6h3.4l.5 2.4 1.8.8 2.1-1.3 2.4 2.4-1.3 2.1.8 1.8 2.4.5v3.4l-2.4.5-.8 1.8 1.3 2.1-2.4 2.4-2.1-1.3-1.8.8-.5 2.4h-3.4l-.5-2.4-1.8-.8-2.1 1.3-2.4-2.4 1.3-2.1-.8-1.8-2.4-.5v-3.4l2.4-.5.8-1.8-1.3-2.1 2.4-2.4 2.1 1.3 1.8-.8z"></path>
+        <circle cx="12" cy="12" r="3.2"></circle>
+      </svg>
+      <span class="nav-sub" aria-hidden="true">Settings</span>
+    </button>
+  </nav>
+  <SettingsPanel />
+</header>

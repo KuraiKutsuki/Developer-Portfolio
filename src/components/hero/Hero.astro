@@ -8,6 +8,8 @@ import portrait from "../../assets/player/portrait.png";
 import dizzy from "../../assets/player/dizzy.webp";
 import CharacterCard from "./CharacterCard.astro";
 import Sigil from "../zest/Sigil.astro";
+import FrameButton from "../ui/FrameButton.astro";
+import ChevronLink from "../ui/ChevronLink.astro";
 import { burst, rng } from "../../lib/lightning";
 
 // E-ranked projects are dropped first: they are not listed and give no XP, so every total adds up.
@@ -35,9 +37,11 @@ const energy = burst(rng(20261130), 34);
     </h1>
     <p class="hero-desc">{hero.description}</p>
     <div class="hero-actions">
-      <a class="btn-primary" href={player.resume} download>Résumé</a>
-      <a class="btn-outline" href={`mailto:${player.contact.email}`}>Contact</a>
-      <a class="hero-link" href="#quests">View quests</a>
+      <FrameButton href={player.resume} target="_blank" rel="noopener" variant="primary" class="fb-player">
+        Résumé <span class="fb-note">PDF</span><span class="sr-only">, opens in a new tab</span>
+      </FrameButton>
+      <FrameButton href={`mailto:${player.contact.email}`}>Email Me</FrameButton>
+      <ChevronLink href="#quests">View quests</ChevronLink>
     </div>
   </div>
   <div class="hero-card">
@@ -70,6 +74,7 @@ const energy = burst(rng(20261130), 34);
       </svg>
     </template>
   </div>
+  <ChevronLink href="#quests" direction="down" label="Next: Quests" class="hero-next" />
 </section>
 
 {/* Runs before first paint: hides the hero for the spin-drop (hero-motion.ts takes over), so the
@@ -77,14 +82,18 @@ const energy = burst(rng(20261130), 34);
     Not when the entrance has played this session (the key hero-motion.ts sets). */}
 <script is:inline data-astro-rerun>
   (() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (document.documentElement.dataset.motionLevel !== "full") return;
     try {
       if (sessionStorage.getItem("zest-hero-entered")) return;
     } catch {}
     const hero = document.querySelector(".hero");
     hero.dataset.motion = matchMedia("(min-width: 1024px)").matches ? "drop-glide" : "drop";
+    // The nav bar (nav.css) stays out of sight until the entrance ends; hero-motion.ts lifts this.
+    document.documentElement.dataset.heroEntering = "";
     setTimeout(() => {
-      if (!hero.querySelector("[data-entering]")) delete hero.dataset.motion;
+      if (hero.querySelector("[data-entering]")) return;
+      delete hero.dataset.motion;
+      delete document.documentElement.dataset.heroEntering;
     }, 4000);
   })();
 </script>
@@ -97,4 +106,6 @@ const energy = burst(rng(20261130), 34);
     initHeadlineGlitch();
     initHeroMotion();
   });
+  // A changed motion level applies at once. The entrance is not re-run: it reads the level as it starts.
+  document.addEventListener("zest:settings", initHeadlineGlitch);
 </script>

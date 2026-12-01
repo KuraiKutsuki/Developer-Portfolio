@@ -1,0 +1,19 @@
+---
+// Arrow 1 "triple chevron": three chevrons, the back two fainter, that step forward on hover
+// (chevron.css). Right: after a visible label. Down: the next-section cue, named only by `label`.
+import "../../styles/chevron.css";
+
+type Props = { href: string; class?: string } & ({ direction?: "right"; label?: string } | { direction: "down"; label: string });
+
+const { href, direction = "right", label, class: extra } = Astro.props;
+const down = direction === "down";
+---
+
+<a href={href} class:list={["chev", `chev-${direction}`, extra]} aria-label={down ? label : undefined}>
+  {!down && <slot />}
+  <svg class="chev-arrow" viewBox="0 0 34 24" aria-hidden="true" focusable="false">
+    <path class="chev-c3" d="M2 4L10 12L2 20" />
+    <path class="chev-c2" d="M2 4L10 12L2 20" />
+    <path class="chev-c1" d="M2 4L10 12L2 20" />
+  </svg>
+</a>

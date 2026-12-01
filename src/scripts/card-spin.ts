@@ -11,13 +11,16 @@
 // - Every second turn, still turning, lightning in the gate intro's style (dark core, bright outline,
 //   real glow, double strike) strikes out from behind it in two volleys (glow is allowed for events). Turns count across re-grabs until the card rests, so a
 //   card caught while it floats down still strikes on its next two turns.
-// Off under reduced motion and without JS; touch keeps vertical scrolling (touch-action: pan-y).
+// Motion level (settings.ts): Full has it all; Reduced keeps the spin, glow and flip but drops the
+// float, lightning and dizzy loop; Off and no JS have none of it. Touch keeps vertical scrolling
+// (touch-action: pan-y).
 //
 // Smoothness (/impeccable optimize): one transform write per frame, the throw leaves the hand at the
 // drag's own speed, and everything that changes during a spin is a transform or an opacity on a layer
 // made ahead of time, so a spin never repaints the card or a blur.
 import { animate } from "animejs";
 import { rng, strikePath, toPath } from "../lib/lightning";
+import { motionLevel } from "./settings";
 
 const DEG_PER_PX = 0.5;
 const START_PX = 6; // a smaller move is a click or a text selection, not a grab
@@ -36,8 +39,9 @@ export function initCardSpin(): void {
   for (const undo of cleanups) undo();
   cleanups = [];
   controller = new AbortController();
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (motionLevel() === "off") return;
   const { signal } = controller;
+  const full = motionLevel() === "full";
 
   for (const card of document.querySelectorAll<HTMLElement>(".char-card")) {
     const inner = card.querySelector<HTMLElement>(".cc-inner");
@@ -100,7 +104,7 @@ export function initCardSpin(): void {
 
       // Float: a held card lifts a little; a fast one rises to full height. It rises quickly and
       // sinks slowly, so it drifts down as a throw slows.
-      const airTarget = dragging ? Math.max(0.4, spinning) : spinning;
+      const airTarget = !full ? 0 : dragging ? Math.max(0.4, spinning) : spinning;
       air += (airTarget - air) * (airTarget > air ? 0.14 : 0.07);
       const bob = Math.sin(now / 170) * 3 * air;
       inner.style.transform =
@@ -117,7 +121,7 @@ export function initCardSpin(): void {
 
       // At most one burst per 700ms, so a fast throw never flashes more than three times a second
       // (WCAG 2.3.1); a turn mark passed inside that gap is skipped.
-      if (turns >= nextBurst) {
+      if (full && turns >= nextBurst) {
         nextBurst += BURST_TURNS;
         if (now - flashAt >= 700) {
           flashAt = now;
@@ -174,11 +178,11 @@ export function initCardSpin(): void {
     };
 
     // The dizzy loop downloads on the first hover or touch, never with the page.
-    card.addEventListener("pointerenter", dizzy.load, { signal });
+    if (full) card.addEventListener("pointerenter", dizzy.load, { signal });
     card.addEventListener(
       "pointerdown",
       (e) => {
-        dizzy.load();
+        if (full) dizzy.load();
         // The entrance (hero-motion.ts) owns the card until it lands.
         if (e.button !== 0 || card.dataset.entering !== undefined) return;
         pointerId = e.pointerId;
@@ -232,7 +236,7 @@ export function initCardSpin(): void {
       let target = Math.round(reach / 180) * 180;
       // A spin of two turns or more lands face up, so the dizzy Player is seen.
       if (Math.abs(target - originAngle) >= BURST_TURNS * 360) target = Math.round(reach / 360) * 360;
-      if (Math.abs(target - originAngle) >= BURST_TURNS * 360) dizzyAt = target;
+      if (full && Math.abs(target - originAngle) >= BURST_TURNS * 360) dizzyAt = target;
       const distance = Math.abs(target - state.angle);
       // The ease starts at EASE_POWER × distance / duration, so this duration makes the throw leave
       // the hand at the drag's own speed. A slow or backward throw just settles.

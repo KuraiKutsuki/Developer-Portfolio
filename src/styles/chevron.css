@@ -1,0 +1,57 @@
+/* Arrow 1 "triple chevron" (ChevronLink.astro), from the picked mockup (button-shapes-v2, arrow 1).
+   At rest the three chevrons sit on top of each other, the back two fainter; pointed at or focused
+   they step forward one after another. Down, it is the next-section cue. */
+.chev {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  color: var(--color-ice);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.chev-arrow {
+  flex: none;
+  width: 2.125rem;
+  height: 1.5rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-system);
+  stroke-width: 2.5;
+}
+.chev-c2 { opacity: 0.55; }
+.chev-c3 { opacity: 0.25; }
+
+.chev:focus-visible { color: var(--color-text); }
+.chev:focus-visible .chev-c1 { transform: translateX(4px); }
+.chev:focus-visible .chev-c2 { transform: translateX(8px); opacity: 0.8; }
+.chev:focus-visible .chev-c3 { transform: translateX(12px); opacity: 0.5; }
+@media (hover: hover) {
+  .chev:hover { color: var(--color-text); }
+  .chev:hover .chev-c1 { transform: translateX(4px); }
+  .chev:hover .chev-c2 { transform: translateX(8px); opacity: 0.8; }
+  .chev:hover .chev-c3 { transform: translateX(12px); opacity: 0.5; }
+}
+
+/* Down: no visible text, a 44px target, the arrow turned to point at the next section. */
+.chev-down {
+  justify-content: center;
+  min-width: 2.75rem;
+}
+.chev-down .chev-arrow { rotate: 90deg; }
+
+html:not([data-motion-level="off"]) {
+  .chev { transition: color 200ms ease; }
+  .chev-arrow path { transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms ease; }
+  .chev-c2 { transition-delay: 50ms; }
+  .chev-c3 { transition-delay: 100ms; }
+}
+/* Full motion only: the cue nudges three times (about 4s, under WCAG 2.2.2's 5s), then rests. */
+html[data-motion-level="full"] .chev-down .chev-arrow {
+  animation: chev-nudge 1.4s cubic-bezier(0.37, 0, 0.25, 1) 1.5s 3;
+}
+@keyframes chev-nudge {
+  50% { translate: 0 5px; }
+}

@@ -1,0 +1,135 @@
+---
+// The settings drop-down (settings.css, settings-panel.ts), from the picked mockup (settings-x2, right-hand card):
+// a clean plate with no frame pieces. Motion level, card theme with a live preview, Sound FX, Replay intro and Reset.
+// It drops from under the gear, non-modal, at every width (on phones as wide as the bar).
+// Without JS the gear never shows, so this dialog is never opened.
+import "../../styles/settings.css";
+import { Image } from "astro:assets";
+import FrameButton from "../ui/FrameButton.astro";
+import portrait from "../../assets/player/portrait.png";
+import { cardThemes } from "../../data/card-themes";
+import { player } from "../../data/player";
+
+const motions = [
+  { value: "off", label: "Off" },
+  { value: "reduced", label: "Reduced" },
+  { value: "full", label: "Full" },
+];
+// One weapon per theme, named by theme id; served as-is (Astro's resizing would smear the pixels).
+const weapons = import.meta.glob<{ default: ImageMetadata }>("../../assets/weapons/*.png", { eager: true });
+// Saved now; nothing plays a sound yet.
+const sounds = [
+  { value: "off", label: "Off" },
+  { value: "on", label: "On" },
+];
+---
+
+<dialog id="settings" class="settings" aria-labelledby="settings-title">
+  {/* One wrapper, so the opening reveal can clip the rows without clipping the plate's backdrop blur. */}
+  <div class="settings-body">
+    <div class="settings-head">
+      <h2 id="settings-title" class="settings-title">Settings</h2>
+      <span class="settings-rule" aria-hidden="true"></span>
+      <button class="settings-close" type="button" aria-label="Close settings">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M3 2.2L10 9 17 2.2 17.8 3 11 10 17.8 17 17 17.8 10 11 3 17.8 2.2 17 9 10 2.2 3Z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <fieldset class="settings-row">
+      <legend class="settings-label">Motion</legend>
+      <div class="settings-seg">
+        {motions.map((m) => (
+          <label class="settings-seg-item">
+            <input class="settings-input" type="radio" name="motion" value={m.value} />
+            <span>{m.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="settings-row">
+      <legend class="settings-label">Card theme</legend>
+      <div class="settings-themes">
+        {/* A small copy of the hero card (portrait over the theme's aura, rank, name plate), recoloring as the guest picks. */}
+        <div class="settings-mini" aria-hidden="true">
+          <span class="settings-mini-aura"></span>
+          <Image class="settings-mini-portrait" src={portrait} alt="" widths={[120, 240]} sizes="6rem" loading="lazy" />
+          <span class="settings-mini-rank" translate="no">{player.rank}</span>
+          <span class="settings-mini-name" translate="no">{player.handle}</span>
+          {/* The hero card's frame in miniature: silver bevel, accent line, scrolled corners, crown gem, side gems. */}
+          <svg class="settings-mini-frame" viewBox="0 0 92 128" preserveAspectRatio="none" focusable="false">
+            <defs>
+              <linearGradient id="sm-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="22%" stop-color="#cbd5e1" />
+                <stop offset="48%" stop-color="#f8fafc" />
+                <stop offset="72%" stop-color="#64748b" />
+                <stop offset="100%" stop-color="#e2e8f0" />
+              </linearGradient>
+              <radialGradient id="sm-gem" cx="38%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="35%" style="stop-color: var(--card-accent-bright)" />
+                <stop offset="75%" style="stop-color: var(--card-accent)" />
+                <stop offset="100%" style="stop-color: var(--card-accent-dark)" />
+              </radialGradient>
+            </defs>
+            <rect x="1" y="1" width="90" height="126" fill="none" stroke="url(#sm-metal)" stroke-width="2" />
+            <rect class="sm-accent" x="3.5" y="3.5" width="85" height="121" fill="none" stroke-width="0.8" />
+            <g id="sm-corner">
+              <path d="M1 1 L20 1 C12.5 2.5 7 6.5 4 12.5 L1 20 Z" fill="#0b0814" stroke="url(#sm-metal)" stroke-width="0.8" />
+              <path d="M2.5 16 C4 9.5 8.5 4.5 15.5 2.5 C10.5 5.5 7 9 5 15.5 Z" fill="url(#sm-metal)" />
+              <path class="sm-accent" d="M5 18 C6.5 11.5 10.5 7 17.5 5" fill="none" stroke-width="0.9" />
+            </g>
+            <use href="#sm-corner" transform="translate(92 0) scale(-1 1)" />
+            <use href="#sm-corner" transform="translate(0 128) scale(1 -1)" />
+            <use href="#sm-corner" transform="translate(92 128) scale(-1 -1)" />
+            <path d="M32 1 C38 1 43 2.5 46 6 C49 2.5 54 1 60 1 C55 3 50 5.5 46 9.5 C42 5.5 37 3 32 1 Z" fill="#0b0814" stroke="url(#sm-metal)" stroke-width="0.7" />
+            <polygon points="46,0.5 50.5,6 46,11.5 41.5,6" fill="url(#sm-gem)" stroke="url(#sm-metal)" stroke-width="0.7" />
+            <polygon points="46,2 47.8,4.6 46,5.8 44.2,4.6" fill="#ffffff" opacity="0.85" />
+            <g id="sm-side">
+              <path d="M1 54 L5 58 L5 70 L1 74 Z" fill="#0b0814" stroke="url(#sm-metal)" stroke-width="0.6" />
+              <polygon points="3,59.5 5.5,64 3,68.5 0.5,64" fill="url(#sm-gem)" stroke="#ffffff" stroke-width="0.4" />
+            </g>
+            <use href="#sm-side" transform="translate(92 0) scale(-1 1)" />
+          </svg>
+        </div>
+        <div>
+          <div class="settings-swatches">
+            {/* Each theme is its weapon in an inventory slot (48px pixel art, PixelLab, drawn 1:1). */}
+            {cardThemes.map((t) => (
+              <label class="settings-swatch" style={`--sw-b:${t.swatch[1]}`}>
+                <input class="settings-input" type="radio" name="card-theme" value={t.id} aria-label={t.name} />
+                <img src={weapons[`../../assets/weapons/${t.id}.png`].default.src} alt="" width="48" height="48" loading="lazy" decoding="async" />
+              </label>
+            ))}
+          </div>
+          <p class="settings-theme-name" aria-hidden="true">{cardThemes[0].name}</p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="settings-row">
+      <legend class="settings-label">Sound FX</legend>
+      <div class="settings-seg">
+        {sounds.map((m) => (
+          <label class="settings-seg-item">
+            <input class="settings-input" type="radio" name="sound" value={m.value} />
+            <span>{m.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="settings-row">
+      <h3 class="settings-label">Intro</h3>
+      <FrameButton class="settings-replay" size="sm">Replay intro</FrameButton>
+    </div>
+
+    <div class="settings-foot">
+      <button class="settings-reset" type="button">Reset to defaults</button>
+      <span class="settings-keys" aria-hidden="true"><kbd>Esc</kbd>Close</span>
+    </div>
+  </div>
+</dialog>

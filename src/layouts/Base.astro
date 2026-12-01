@@ -2,6 +2,9 @@
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
+import { OS_REDUCED_QUERY, PHONE_QUERY, resolveSettings, SETTINGS_KEY } from "../lib/settings";
+import NavBar from "../components/nav/NavBar.astro";
+import { cardThemeCss } from "../data/card-themes";
 
 interface Props {
   title: string;
@@ -9,6 +12,17 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+
+// Runs before first paint, so CSS keyed to these attributes never shows the wrong motion level or theme.
+const prePaint = `(() => {
+  let raw = null;
+  try { raw = localStorage.getItem(${JSON.stringify(SETTINGS_KEY)}); } catch {}
+  const s = (${resolveSettings.toString()})(raw, matchMedia(${JSON.stringify(OS_REDUCED_QUERY)}).matches, matchMedia(${JSON.stringify(PHONE_QUERY)}).matches);
+  document.documentElement.dataset.motionLevel = s.motion;
+  document.documentElement.dataset.cardTheme = s.cardTheme;
+  document.documentElement.dataset.theme = s.theme;
+  document.documentElement.dataset.sound = s.sound;
+})();`;
 ---
 
 <!doctype html>
@@ -16,6 +30,9 @@ const { title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={prePaint} />
+    <!-- The character card's six themes (card-themes.ts), keyed on data-card-theme. -->
+    <style is:inline set:html={cardThemeCss} />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -41,13 +58,23 @@ const { title, description } = Astro.props;
     >
       Skip to content
     </a>
+    <NavBar />
     <main id="main">
       <slot />
     </main>
     <script>
       import { initZestMotion } from "../scripts/zest-motion";
+      import { initNav } from "../scripts/nav";
       // astro:page-load fires on first load and after every ClientRouter navigation.
       document.addEventListener("astro:page-load", initZestMotion);
+      document.addEventListener("astro:page-load", initNav);
+      // The router replaces <html>'s attributes with the new page's, which lack the pre-paint ones: carry them over.
+      document.addEventListener("astro:before-swap", (e) => {
+        for (const key of ["motionLevel", "cardTheme", "theme", "sound"]) {
+          const value = document.documentElement.dataset[key];
+          if (value) e.newDocument.documentElement.dataset[key] = value;
+        }
+      });
     </script>
   </body>
 </html>

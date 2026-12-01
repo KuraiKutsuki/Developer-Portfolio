@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import portrait from "../../assets/player/portrait.png";
 import { player } from "../../data/player";
+import { cardThemeCss, cardThemes } from "../../data/card-themes";
 import CharacterCard from "./CharacterCard.astro";
 
 const render = async (props: Record<string, unknown> = {}) => {
@@ -57,6 +58,15 @@ describe("CharacterCard", () => {
     expect(html).not.toContain("data-motion");
     expect(html).not.toMatch(/\shidden(\s|=|>)/);
     expect(html).not.toMatch(/opacity:\s*0(?![.\d])/);
+  });
+
+  it("holds every card theme's weapon in the orb, and the theme stylesheet shows only the chosen one", async () => {
+    const orb = (await render()).match(/<div class="cc-orb"[\s\S]*?<\/div>/)![0];
+    const ids = [...orb.matchAll(/data-weapon="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids).toEqual(cardThemes.map((t) => t.id));
+    expect(orb).not.toContain("<svg");
+    for (const t of cardThemes) expect(cardThemeCss).toContain(`html[data-card-theme="${t.id}"] .cc-weapon[data-weapon="${t.id}"]`);
+    expect(cardThemeCss).toContain('html:not([data-card-theme]) .cc-weapon[data-weapon="frost"]');
   });
 
   it("shows no contact details, phone or address", async () => {

@@ -1,0 +1,126 @@
+/* Family 4 "broken frame" button (FrameButton.astro), from the picked mockup (button-shapes-v2, card 4).
+   The plate is the ::before, so the element's own box keeps the global focus ring unclipped. Its top
+   edge steps down 4px a fixed 2.75rem from the right, so the raised run covers most of a short
+   plate (at 66% a short plate read as a folder tab). The two loose 1.5px frame pieces sit 6px
+   outside it, the top-right one following the same step. Everything is drawn from fixed pieces and stretched
+   lines, so any label width works without stretched corners. */
+.fb {
+  --fb-fill: #12325a;
+  --fb-ink: var(--color-ice);
+  --fb-line: var(--color-ice);
+  --fb-step: calc(100% - 2.75rem); /* where the plate's top edge steps down */
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6.5rem;
+  min-height: 3rem;
+  /* A little more on top: the step takes 4px off the plate's top right. */
+  padding: calc(0.3rem + 2px) 1.5rem 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--fb-ink);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.fb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fb-fill);
+  clip-path: polygon(0 0, var(--fb-step) 0, calc(var(--fb-step) + 6px) 4px, 100% 4px, 100% 100%, 0 100%);
+}
+
+.fb-primary { --fb-fill: var(--color-system); --fb-ink: var(--color-panel); }
+
+/* The smaller size (Replay intro in settings): 2rem tall, 2.75rem on coarse pointers. */
+.fb-sm {
+  min-height: 2rem;
+  padding-inline: 0.875rem;
+  font-size: 0.75rem;
+}
+@media (pointer: coarse) {
+  .fb-sm { min-height: 2.75rem; }
+}
+
+/* The pieces are hidden at rest. Pointed at or focused, they slide out from the plate's edge to
+   6px outside it and fade in, the bottom-left one just after the top-right. */
+.fb-piece {
+  position: absolute;
+  pointer-events: none;
+  background: var(--fb-line);
+  opacity: 0;
+}
+.fb-piece-tr { translate: -4px 4px; }
+.fb-piece-bl { translate: 4px -4px; }
+/* Top right: along the top, down the step, on to the corner and a little way down the right side. */
+.fb-piece-tr {
+  top: -6px;
+  right: -6px;
+  left: calc(var(--fb-step) - 22px);
+  height: 20px;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 39 6'%3E%3Cpath d='M0 .75H33L39 4.75' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") 0 0 / 39px 6px no-repeat,
+    linear-gradient(#000 0 0) 38px 4px / calc(100% - 38px) 1.5px no-repeat,
+    linear-gradient(#000 0 0) right 0 top 4px / 1.5px calc(100% - 4px) no-repeat;
+}
+/* Bottom left: down the left side, round a cut corner, along the bottom to about 45%. */
+.fb-piece-bl {
+  top: 12px;
+  bottom: -6px;
+  left: -6px;
+  width: calc(45% + 6px);
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 1.5px calc(100% - 11px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M.75 0V.75L11.25 11.25H12' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") left bottom / 12px 12px no-repeat,
+    linear-gradient(#000 0 0) left 11px bottom 0 / calc(100% - 11px) 1.5px no-repeat;
+}
+
+/* A small note after the label, such as the résumé's PDF. */
+.fb-note {
+  margin-left: 0.45em;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+/* The global ring sits clear of the shown pieces (6px out and a 5px gap), so it never cuts one. */
+.fb:focus-visible { outline-offset: 11px; }
+.fb:focus-visible .fb-piece { opacity: 1; translate: 0 0; }
+@media (hover: hover) {
+  .fb:hover:not(:disabled) .fb-piece { opacity: 1; translate: 0 0; }
+  .fb-primary:hover:not(:disabled) { --fb-fill: var(--color-ice); }
+  .fb-secondary:hover:not(:disabled) { --fb-fill: #1a4578; }
+}
+/* The Player's own record (the résumé): its hover is tangerine, plate and pieces. The one button
+   allowed tangerine, a recorded Owner Rule exception (the user's call, 2026-11-30). */
+.fb-player { --fb-line: var(--color-player); }
+@media (hover: hover) {
+  .fb-player.fb-primary:hover:not(:disabled) { --fb-fill: var(--color-player); }
+}
+.fb-primary:active:not(:disabled) { --fb-fill: var(--color-text); }
+.fb-secondary:active:not(:disabled) { --fb-fill: #215390; }
+.fb:disabled { cursor: default; }
+
+/* Motion Off: the same states, changed at once. */
+html:not([data-motion-level="off"]) {
+  .fb::before { transition: background-color 150ms ease; }
+  .fb-piece { transition: opacity 180ms ease, translate 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .fb:is(:hover, :focus-visible) .fb-piece-bl { transition-delay: 60ms; }
+}
+
+/* Forced colors drop the plate's fill and the pieces: keep a visible edge. */
+@media (forced-colors: active) {
+  .fb { border: 1px solid ButtonText; }
+}
