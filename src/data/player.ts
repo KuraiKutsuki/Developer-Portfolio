@@ -1,7 +1,7 @@
 export const player = {
   name: "Asthan Eilexer Patanao",
   handle: "TAN",
-  className: "Developer",
+  className: "Full Stack Developer",
   // The Player's rank on the character card; each letter is drawn a step smaller than the last.
   rank: "SSS",
   origin: "Ligao City, Albay · BSIT, Bicol University",

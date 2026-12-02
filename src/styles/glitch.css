@@ -1,0 +1,89 @@
+/* The letter tear (headline-glitch.ts): the hero headline's hover glitch and the Quests title's
+   entrance (quests-motion.ts). Colors from the user's glitch reference. The letter is cut into
+   horizontal strips that slide sideways on their own; red and cyan copies tear behind it and streak
+   lines shoot through. ~0.4s per letter. The parent needs position: relative for the streaks. */
+.ht-char,
+.ht-streak {
+  --glitch-red: #ff2a55;
+  --glitch-cyan: #19e6c8;
+}
+
+.ht-char {
+  position: relative;
+  isolation: isolate;
+}
+
+/* While torn, the whole letter is hidden (its color kept for the strips) and its strips show. */
+.ht-char[data-glitch] {
+  -webkit-text-fill-color: transparent;
+}
+
+.ht-strip {
+  position: absolute;
+  inset: 0;
+  -webkit-text-fill-color: currentColor;
+  pointer-events: none;
+  animation: ht-strip 380ms steps(1, end) both;
+}
+
+/* Each strip's offsets (--a to --d) are set per strip by the script. */
+@keyframes ht-strip {
+  0% { translate: var(--a) 0; }
+  25% { translate: var(--b) 0; }
+  50% { translate: var(--c) 0; }
+  75% { translate: var(--d) 0; }
+  100% { translate: 0 0; }
+}
+
+.ht-char[data-glitch]::before,
+.ht-char[data-glitch]::after {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  -webkit-text-fill-color: currentColor;
+  pointer-events: none;
+}
+
+.ht-char[data-glitch]::before {
+  color: var(--glitch-red);
+  animation: ht-tear-red 380ms steps(1, end) both;
+}
+
+.ht-char[data-glitch]::after {
+  color: var(--glitch-cyan);
+  animation: ht-tear-cyan 380ms steps(1, end) both;
+}
+
+@keyframes ht-tear-red {
+  0% { translate: -0.08em 0.01em; clip-path: inset(8% 0 52% 0); }
+  20% { translate: -0.05em 0; clip-path: inset(48% 0 18% 0); }
+  40% { translate: -0.1em 0; clip-path: inset(0 0 68% 0); }
+  60% { translate: -0.05em 0; clip-path: inset(30% 0 30% 0); }
+  80% { translate: -0.03em 0; clip-path: inset(0); }
+  100% { translate: 0 0; clip-path: inset(0); opacity: 0; }
+}
+
+@keyframes ht-tear-cyan {
+  0% { translate: 0.07em -0.01em; clip-path: inset(46% 0 12% 0); }
+  20% { translate: 0.1em 0; clip-path: inset(0 0 60% 0); }
+  40% { translate: 0.05em 0; clip-path: inset(55% 0 5% 0); }
+  60% { translate: 0.08em 0; clip-path: inset(18% 0 48% 0); }
+  80% { translate: 0.03em 0; clip-path: inset(0); }
+  100% { translate: 0 0; clip-path: inset(0); opacity: 0; }
+}
+
+.ht-streak {
+  position: absolute;
+  height: max(2px, 0.04em);
+  pointer-events: none;
+  animation: ht-streak 300ms steps(1, end) both;
+}
+
+@keyframes ht-streak {
+  0% { opacity: 0; translate: 0 0; }
+  15% { opacity: 1; translate: -0.15em 0; }
+  50% { opacity: 1; translate: 0.2em 0; }
+  85% { opacity: 0.6; translate: 0.05em 0; }
+  100% { opacity: 0; }
+}

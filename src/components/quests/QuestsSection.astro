@@ -1,0 +1,68 @@
+---
+// The home page's Quests section: the guide on the left, the cleared quests dealt at an angle on the right.
+// Every card renders here, so without JavaScript all six show; quests-motion.ts adds paging and Show all.
+import "../../styles/quests.css";
+import "../../styles/glitch.css";
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import { questOrder } from "../../lib/quests";
+import { questsSection } from "../../data/quests";
+import portrait from "../../assets/player/portrait.png";
+import QuestCard from "../records/QuestCard.astro";
+import FrameButton from "../ui/FrameButton.astro";
+import QuestDossier from "./QuestDossier.astro";
+
+const quests = questOrder(await getCollection("projects"));
+---
+
+<section class="qs" id="quests" aria-labelledby="qs-title">
+  <div class="qs-inner">
+    <div class="qs-guide">
+      <p class="qs-bubble">{questsSection.guideLine}</p>
+      <Image src={portrait} alt="" class="qs-bust" widths={[240, 544]} sizes="(min-width: 1024px) 17rem, 7rem" />
+    </div>
+
+    <div class="qs-board">
+      <div class="qs-head">
+        <h2 id="qs-title" class="qs-title">
+          {questsSection.title} <span class="qs-plain">({questsSection.plain})</span>
+        </h2>
+        {/* Shown by quests-motion.ts; without script every card already shows. */}
+        <div class="qs-controls" hidden>
+          <FrameButton size="sm" class="qs-next" aria-controls="qs-cards">Next quests</FrameButton>
+          <FrameButton size="sm" class="qs-all" aria-controls="qs-cards">Show all</FrameButton>
+        </div>
+      </div>
+      <p class="qs-status sr-only" role="status"></p>
+
+      <ul class="qs-cards" id="qs-cards" role="list">
+        {
+          quests.map(({ id, data }, i) => (
+            <li data-quest-index={i}>
+              <QuestCard
+                title={data.title}
+                subtitle={data.subtitle}
+                rank={data.rank}
+                status={data.status}
+                skills={data.skills}
+                facts={data.result ? [["Result", data.result]] : []}
+                cover={data.cover}
+                coverAlt={data.coverAlt}
+                headingLevel={3}
+                id={`q-${id}`}
+                dossier={`dossier-${id}`}
+              >
+                <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <circle cx="10.5" cy="10.5" r="6" />
+                  <path d="M15 15l5 5" />
+                </svg>
+              </QuestCard>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  {quests.map((entry) => <QuestDossier id={`dossier-${entry.id}`} entry={entry} />)}
+</section>

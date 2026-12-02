@@ -1,0 +1,137 @@
+---
+// A quest's dossier: a native modal <dialog> drawn as a landscape case-file envelope (its flap and opening on
+// the right) with the quest's papers laid on it: a polaroid of the cover (left), the record sheet (center) and
+// a clipped note with the tech stack (right). The card's title button opens it with `command="show-modal"`, so
+// opening, closing, Escape and focus return need no script. dossier.ts slides the papers out of the envelope
+// and back in, lets them be dragged, fits it to short screens and pauses the page's motion behind it.
+import "../../styles/record-card.css";
+import "../../styles/dossier.css";
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { RANK_XP } from "../../lib/leveling";
+
+interface Props {
+  id: string;
+  entry: CollectionEntry<"projects">;
+}
+
+const { id, entry } = Astro.props;
+const data = entry.data;
+const story = data.chapters ?? {};
+const xp = RANK_XP[data.rank].toLocaleString("en-US");
+
+// Dates with no known day are stored as the 1st, so the dossier shows month and year only.
+const date = data.date.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const facts = (
+  [
+    ["Role", data.role],
+    ["Team", data.team],
+    ["Result", data.result],
+  ] as [string, string | undefined][]
+).filter((f): f is [string, string] => !!f[1]);
+// The problem and its solution ("What I built"); a missing one is skipped.
+const sections = (
+  [
+    ["The problem", story.problem],
+    ["The solution", story.built],
+  ] as [string, string | undefined][]
+).filter((s): s is [string, string] => !!s[1]);
+const links = (
+  [
+    ["Live site", data.live],
+    ["GitHub", data.repo],
+  ] as [string, string | undefined][]
+).filter((l): l is [string, string] => !!l[1]);
+---
+
+<dialog class="dossier" id={id} aria-labelledby={`${id}-title`} closedby="any">
+  {/* The envelope's flap, open on the right edge, with a disc tucked in the pocket under it; decorative. */}
+  <span class="ds-flap" aria-hidden="true"><span class="ds-disc"></span></span>
+
+  <button class="ds-close" type="button" commandfor={id} command="close" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7.2 7.2 4 12 8.8 16.8 4 20 7.2 15.2 12 20 16.8 16.8 20 12 15.2 7.2 20 4 16.8 8.8 12Z"></path>
+    </svg>
+  </button>
+
+  <article class="ds-sheet" data-drag>
+    <header class="ds-head">
+      <span class="ds-rank rank-badge" data-rank={data.rank} aria-hidden="true"><span class="rb-letter">{data.rank}</span></span>
+      <div class="ds-name">
+        <h2 id={`${id}-title`} class="ds-title">{data.title}</h2>
+        <p class="ds-sub">{data.subtitle}</p>
+      </div>
+      <p class="ds-xp"><span class="sr-only">Rank {data.rank}, </span>{xp} XP</p>
+    </header>
+
+    <h3 class="ds-plate">Overview</h3>
+    <dl class="ds-facts">
+      {
+        facts.map(([dt, dd]) => (
+          <div>
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="ds-text ds-brief">{data.summary}</p>
+
+    {
+      sections.map(([label, text]) => (
+        <section class="ds-section">
+          <h3 class="ds-plate">{label}</h3>
+          <p class="ds-text">{text}</p>
+        </section>
+      ))
+    }
+  </article>
+
+  <figure class="ds-photo" data-drag>
+    {
+      data.cover ? (
+        <Image src={data.cover} alt={data.coverAlt ?? ""} widths={[320, 640]} sizes="(min-width: 48rem) 19rem, 11rem" draggable="false" />
+      ) : (
+        <span class="ds-photo-empty" aria-hidden="true">
+          <span class="rc-hex">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="10.5" cy="10.5" r="6"></circle>
+              <path d="M15 15l5 5"></path>
+            </svg>
+          </span>
+        </span>
+      )
+    }
+    <figcaption class="ds-date"><time datetime={data.date.toISOString().slice(0, 7)}>{date}</time></figcaption>
+  </figure>
+
+  <aside class="ds-note" aria-label="Tech stack and links" data-drag>
+    <svg class="ds-clip" viewBox="0 0 20 56" fill="none" stroke-linecap="round" aria-hidden="true">
+      <path d="M14 20V44a4 4 0 0 1-8 0V8a6 6 0 0 1 12 0V46a8 8 0 0 1-16 0V18"></path>
+    </svg>
+    <h3 class="ds-plate">Tech stack</h3>
+    <ul class="ds-stack" role="list" translate="no">
+      {data.skills.map((skill) => <li>{skill}</li>)}
+    </ul>
+    {
+      links.length > 0 && (
+        <>
+          <h3 class="ds-plate">Links</h3>
+          <ul class="ds-links" role="list">
+            {links.map(([label, href]) => (
+              <li>
+                <a class="ds-link" href={href} target="_blank" rel="noopener">
+                  {label}
+                  <span class="sr-only">, opens in a new tab</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M8 16L16 8M10 8h6v6" />
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </aside>
+</dialog>

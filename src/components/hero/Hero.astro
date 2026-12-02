@@ -1,9 +1,11 @@
 ---
 import "../../styles/hero.css";
+import "../../styles/glitch.css";
 import { hero } from "../../data/hero";
 import { player } from "../../data/player";
 import { getCollection } from "astro:content";
 import { skillLevels, totalXp } from "../../lib/leveling";
+import { questOrder } from "../../lib/quests";
 import portrait from "../../assets/player/portrait.png";
 import dizzy from "../../assets/player/dizzy.webp";
 import CharacterCard from "./CharacterCard.astro";
@@ -12,10 +14,8 @@ import FrameButton from "../ui/FrameButton.astro";
 import ChevronLink from "../ui/ChevronLink.astro";
 import { burst, rng } from "../../lib/lightning";
 
-// E-ranked projects are dropped first: they are not listed and give no XP, so every total adds up.
-const quests = (await getCollection("projects"))
-  .filter((p) => p.data.rank !== "E")
-  .map(({ data: { rank, status, skills } }) => ({ rank, status, skills }));
+// questOrder drops E-ranked projects: they are not listed and give no XP, so every total adds up.
+const quests = questOrder(await getCollection("projects")).map(({ data: { rank, status, skills } }) => ({ rank, status, skills }));
 const xp = totalXp(quests);
 const cleared = quests.filter((q) => q.status === "cleared").length;
 const skills = skillLevels(quests).length;

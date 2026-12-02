@@ -58,6 +58,20 @@ describe("QuestCard", () => {
     expect(await render({ facts: [] })).not.toContain("qc-facts");
   });
 
+  it("opens a dossier from a title button, with a hidden magnifier twin", async () => {
+    const html = await render({ dossier: "d-x" });
+    const title = html.match(/<h2[^>]*class="qc-title"[^>]*>([\s\S]*?)<\/h2>/)![1];
+    expect(title).toMatch(/^<button[^>]*class="qc-link"/);
+    expect(title).toContain('commandfor="d-x"');
+    expect(title).toContain('command="show-modal"');
+    expect(title).toContain('aria-haspopup="dialog"');
+    expect(html).not.toContain('<a class="qc-link"');
+    const open = html.match(/<button[^>]*class="qc-open"[^>]*>/)![0];
+    expect(open).toContain('commandfor="d-x"');
+    expect(open).toContain('tabindex="-1"');
+    expect(open).toContain('aria-hidden="true"');
+  });
+
   it("is fully visible without JS", async () => {
     const root = rootTag(await render());
     expect(root).not.toContain("data-motion");

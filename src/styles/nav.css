@@ -79,7 +79,7 @@ html { scroll-padding-top: 5rem; }
   color: var(--color-text);
   text-decoration: none;
 }
-.nav-mark svg { flex: none; width: 1.875rem; height: 1.875rem; }
+.nav-mark > svg { flex: none; width: 1.875rem; height: 1.875rem; }
 /* Below 64rem the name is hidden from sight only, so the link keeps it as its accessible name. */
 .nav-id {
   position: absolute;
@@ -102,13 +102,12 @@ html { scroll-padding-top: 5rem; }
   line-height: 1.1;
   letter-spacing: 0.01em;
 }
-/* The role's diamond is the hero card's separator, in the Player's tangerine (the Owner Rule). */
+/* The role's double chevron, in the Player's tangerine (the Owner Rule). */
 .nav-sep {
   flex: none;
-  width: 5px;
-  height: 5px;
-  rotate: 45deg;
-  background: var(--color-player);
+  width: 0.7rem;
+  height: 0.625rem;
+  fill: var(--color-player);
 }
 .nav-role {
   color: var(--color-ice);

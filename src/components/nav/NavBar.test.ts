@@ -13,7 +13,7 @@ describe("NavBar", () => {
 
   it("links the top of home (with the Player's name), then the five sections in order", async () => {
     const html = await render();
-    expect(html).toMatch(/<a[^>]*class="nav-mark"[^>]*href="\/#top"[^>]*>[\s\S]*?<span class="nav-name"[^>]*>Asthan Patanao<\/span>[\s\S]*?<span class="nav-role"[^>]*>Developer<\/span>[\s\S]*?<\/a>/);
+    expect(html).toMatch(/<a[^>]*class="nav-mark"[^>]*href="\/#top"[^>]*>[\s\S]*?<span class="nav-name"[^>]*>Asthan Patanao<\/span>[\s\S]*?<span class="nav-role"[^>]*>Full Stack Developer<\/span>[\s\S]*?<\/a>/);
     const tabs = [...html.matchAll(/<a[^>]*class="nav-tab"[^>]*href="([^"]+)"[^>]*>[\s\S]*?<span class="nav-roll"[^>]*><span[^>]*>([^<]+)<\/span><span aria-hidden="true"[^>]*>\2<\/span><\/span>\s*<\/a>/g)].map((m) => [m[1], m[2]]);
     expect(tabs).toEqual([
       ["/#quests", "Projects"],

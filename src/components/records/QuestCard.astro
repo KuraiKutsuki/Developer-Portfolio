@@ -15,18 +15,28 @@ interface Props {
   status: "cleared" | "in-progress";
   skills: string[];
   facts?: [label: string, value: string][];
-  brief: string;
+  /** Left out on the home page, where the dossier holds it. */
+  brief?: string;
   href?: string;
+  /** A dialog id: the title (and magnifier) open that dossier instead of following a link. */
+  dossier?: string;
   cover?: ImageMetadata;
   coverAlt?: string;
   headingLevel?: 2 | 3;
   id?: string;
 }
 
-const { title, subtitle, rank, status, skills, facts, brief, href, cover, coverAlt = "", headingLevel = 2, id } = Astro.props;
+const { title, subtitle, rank, status, skills, facts, brief, href, dossier, cover, coverAlt = "", headingLevel = 2, id } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const headingId = `${id ?? `qc-${crypto.randomUUID().slice(0, 8)}`}-title`;
 const xp = RANK_XP[rank].toLocaleString("en-US");
+// The title becomes a dossier invoker (native: no script opens or closes it), or a link, or plain text.
+const opener: { tag: string; attrs: Record<string, string> } | undefined = dossier
+  ? { tag: "button", attrs: { type: "button", commandfor: dossier, command: "show-modal", "aria-haspopup": "dialog" } }
+  : href
+    ? { tag: "a", attrs: { href } }
+    : undefined;
+const Opener = (opener?.tag ?? "a") as "a";
 ---
 
 <article class="quest-card" id={id} aria-labelledby={headingId} data-status={status}>
@@ -56,10 +66,10 @@ const xp = RANK_XP[rank].toLocaleString("en-US");
       )
     }
     {
-      href && (
+      opener && (
         // Mouse-only twin of the title link (the title link is the one keyboards and screen readers get),
         // so hovering the magnifier plays its own animation and clicking it still opens the quest.
-        <a class="qc-open" href={href} tabindex="-1" aria-hidden="true">
+        <Opener class="qc-open" {...opener.attrs} tabindex="-1" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <defs>
               <clipPath id={`${headingId}-lens`}>
@@ -76,7 +86,7 @@ const xp = RANK_XP[rank].toLocaleString("en-US");
               </g>
             </g>
           </svg>
-        </a>
+        </Opener>
       )
     }
   </div>
@@ -84,7 +94,15 @@ const xp = RANK_XP[rank].toLocaleString("en-US");
   <div class="qc-head">
     <RankBadge rank={rank} showXp={false} />
     <div class="qc-name">
-      <Heading id={headingId} class="qc-title">{href ? <a class="qc-link" href={href}>{title}</a> : title}</Heading>
+      <Heading id={headingId} class="qc-title">{
+          opener ? (
+            <Opener class="qc-link" {...opener.attrs}>
+              {title}
+            </Opener>
+          ) : (
+            title
+          )
+        }</Heading>
       {subtitle && <p class="qc-sub">{subtitle}</p>}
     </div>
   </div>
@@ -106,6 +124,12 @@ const xp = RANK_XP[rank].toLocaleString("en-US");
     )
   }
 
-  <p class="qc-brief-label">Brief</p>
-  <p class="qc-brief">{brief}</p>
+  {
+    brief && (
+      <>
+        <p class="qc-brief-label">Brief</p>
+        <p class="qc-brief">{brief}</p>
+      </>
+    )
+  }
 </article>

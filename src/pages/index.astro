@@ -1,12 +1,14 @@
 ---
 import GateIntro from "../components/intro/GateIntro.astro";
 import Hero from "../components/hero/Hero.astro";
+import QuestsSection from "../components/quests/QuestsSection.astro";
 import Base from "../layouts/Base.astro";
 import { hero } from "../data/hero";
 ---
 
-<Base title="Asthan Eilexer Patanao — Developer" description={hero.description}>
+<Base title="Asthan Eilexer Patanao — Full Stack Developer" description={hero.description}>
   {/* First, so its pre-paint script runs before the hero can show. */}
   <GateIntro />
   <Hero />
+  <QuestsSection />
 </Base>

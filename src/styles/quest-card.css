@@ -95,6 +95,18 @@ html:not([data-motion-level="off"]) {
   text-decoration: none;
 }
 
+/* The dossier invoker: a button that reads as the title. */
+button.qc-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-wrap: inherit;
+  cursor: pointer;
+}
+
 .qc-link::after {
   content: "";
   position: absolute;
@@ -237,6 +249,8 @@ html:not([data-motion-level="off"]) {
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--color-panel) 80%, transparent);
   color: var(--color-ice);
+  padding: 0;
+  cursor: pointer;
 }
 
 .qc-open svg {
@@ -326,6 +340,11 @@ html:not([data-motion-level="off"]) {
 .qc-facts {
   margin: 0.875rem 1rem 0;
   font-size: 0.875rem;
+}
+
+/* Last on the card (no Brief, as on the home page): keep it off the bottom edge. */
+.qc-facts:last-child {
+  margin-bottom: 1rem;
 }
 
 .qc-facts > div {

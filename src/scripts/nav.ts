@@ -51,7 +51,8 @@ export function initNav(): void {
     const line = innerHeight * 0.4;
     setCurrent(targets.findLast((el) => el.getBoundingClientRect().top <= line)?.id);
     const pinned = nav.contains(document.activeElement) || nav.dataset.menuOpen !== undefined || gear.getAttribute("aria-expanded") === "true";
-    away = navHidden({ y, lastY, wasHidden: away, pinned });
+    const atEnd = y >= document.documentElement.scrollHeight - innerHeight - 1;
+    away = navHidden({ y, lastY, wasHidden: away, pinned, atEnd });
     if (Math.abs(y - lastY) >= 8 || y < 80) lastY = y;
     nav.toggleAttribute("data-away", away);
   };

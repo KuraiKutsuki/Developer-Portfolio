@@ -65,9 +65,13 @@ const prePaint = `(() => {
     <script>
       import { initZestMotion } from "../scripts/zest-motion";
       import { initNav } from "../scripts/nav";
+      import { initQuests } from "../scripts/quests-motion";
+      import { initDossiers } from "../scripts/dossier";
       // astro:page-load fires on first load and after every ClientRouter navigation.
       document.addEventListener("astro:page-load", initZestMotion);
       document.addEventListener("astro:page-load", initNav);
+      document.addEventListener("astro:page-load", initQuests);
+      document.addEventListener("astro:page-load", initDossiers);
       // The router replaces <html>'s attributes with the new page's, which lack the pre-paint ones: carry them over.
       document.addEventListener("astro:before-swap", (e) => {
         for (const key of ["motionLevel", "cardTheme", "theme", "sound"]) {

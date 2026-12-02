@@ -47,9 +47,49 @@
     background-color: var(--color-nebula);
     color: var(--color-text);
     font-family: var(--font-body);
-    scrollbar-color: var(--color-muted) var(--color-nebula-edge);
     touch-action: manipulation;
     -webkit-tap-highlight-color: rgb(61 155 255 / 0.25);
+  }
+
+  /* In-page links (the nav's tabs, View quests) glide to their section at Full; Reduced and Off jump. */
+  html:not([data-motion-level="reduced"], [data-motion-level="off"]) {
+    scroll-behavior: smooth;
+  }
+
+  /* The page scrollbar as a System gauge: a dark rail with a hairline edge and a square Zest blue
+     thumb. Chromium ignores these once scrollbar-color is set, so that stays Firefox's fallback. */
+  ::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-nebula-edge);
+    box-shadow: inset 1px 0 0 color-mix(in srgb, var(--color-ice) 14%, transparent);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-system) 55%, var(--color-nebula-edge));
+    border: 3px solid var(--color-nebula-edge);
+    border-left-width: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-system);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--color-ice);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--color-nebula-edge);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: color-mix(in srgb, var(--color-system) 55%, var(--color-nebula-edge)) var(--color-nebula-edge);
+    }
   }
 
   h1,

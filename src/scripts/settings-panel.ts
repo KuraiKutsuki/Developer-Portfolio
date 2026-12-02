@@ -126,7 +126,7 @@ export function initSettingsPanel(gear: HTMLButtonElement): void {
         sessionStorage.removeItem(HERO_KEY);
       } catch {}
       if (location.pathname === "/") {
-        scrollTo(0, 0);
+        scrollTo({ top: 0, behavior: "instant" }); // not smooth: the reload follows at once
         location.reload();
       } else location.assign("/");
     },

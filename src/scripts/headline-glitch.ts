@@ -24,7 +24,6 @@ export function initHeadlineGlitch(): void {
 
   controller = new AbortController();
   split = splitText(headline, { chars: { class: "ht-char" } });
-  for (const ch of split.chars as HTMLElement[]) ch.dataset.char = ch.textContent ?? "";
 
   // One listener for every letter; pointerover bubbles from the letter under the mouse.
   headline.addEventListener(
@@ -36,21 +35,29 @@ export function initHeadlineGlitch(): void {
       // Read the boxes first, then write.
       const box = headline.getBoundingClientRect();
       const r = ch.getBoundingClientRect();
-      const at = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-      const strips = tear(ch, at);
-      ch.dataset.glitch = "";
-      // The red copy's tear is the last to end; then the letter is whole again.
-      const end = (ev: AnimationEvent) => {
-        if (ev.animationName !== "ht-tear-red") return;
-        ch.removeEventListener("animationend", end);
-        for (const s of strips) s.remove();
-        delete ch.dataset.glitch;
-      };
-      ch.addEventListener("animationend", end);
+      glitchChar(ch, Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)));
       streaks(headline, box, r);
     },
     { signal: controller.signal },
   );
+}
+
+/** Tears one `.ht-char` letter (glitch.css), torn most at height `at` (0 top to 1 bottom); it is whole
+    again when the tear ends. Also the Quests title's entrance (quests-motion.ts). */
+export function glitchChar(ch: HTMLElement, at: number): void {
+  if (ch.dataset.glitch !== undefined) return;
+  // splitText fills data-char with the letter's index; the tear's copies need the letter itself.
+  ch.dataset.char = ch.textContent ?? "";
+  const strips = tear(ch, at);
+  ch.dataset.glitch = "";
+  // The red copy's tear is the last to end; then the letter is whole again.
+  const end = (ev: AnimationEvent) => {
+    if (ev.animationName !== "ht-tear-red") return;
+    ch.removeEventListener("animationend", end);
+    for (const s of strips) s.remove();
+    delete ch.dataset.glitch;
+  };
+  ch.addEventListener("animationend", end);
 }
 
 /** Cuts the letter into strips at random heights; each slides sideways in four jumps, the strip
@@ -75,7 +82,7 @@ function tear(ch: HTMLElement, at: number): HTMLElement[] {
 }
 
 /** Three thin lines shooting through the letter (red, cyan, white), gone with the glitch. */
-function streaks(headline: HTMLElement, box: DOMRect, r: DOMRect): void {
+export function streaks(headline: HTMLElement, box: DOMRect, r: DOMRect): void {
   for (let i = 0; i < 3; i++) {
     const s = document.createElement("span");
     s.className = "ht-streak";
