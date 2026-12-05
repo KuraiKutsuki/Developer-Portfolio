@@ -16,48 +16,149 @@
   padding: 4.5rem 1.5rem 5rem;
 }
 
-/* ---------- The guide: bust and speech bubble ---------- */
+/* ---------- The guide: Yuzu and her bubble ---------- */
 
-/* Phones: a small bust on the left, the bubble pointing at it from the right. */
+/* Phones: her bust floats at the bottom of the screen while the section is on it, the bubble beside
+   her head, with no backing: the cards scroll on behind her. The guide sits after the board in the
+   grid, so its sticky bottom holds it from the section's first screen to its last. */
 .qs-guide {
+  order: 2;
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
-  grid-template-areas: "bust bubble";
-  align-items: center;
-  gap: 1rem;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  grid-template-areas: "host bubble";
+  align-items: start;
+  gap: 0.25rem;
+  margin-inline: -1rem;
+  padding-bottom: env(safe-area-inset-bottom);
+  /* The still is only a picture: taps go through to the cards behind her. */
+  pointer-events: none;
 }
 
-.qs-bust {
-  grid-area: bust;
-  width: 7rem;
+/* Her bust, head to chest, fading out below like she floats there. */
+.qs-host {
+  grid-area: host;
+  position: relative;
+  height: 10.25rem;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, #000 68%, transparent);
+}
+
+.qs-still {
+  position: absolute;
+  top: -2.8rem;
+  left: 0;
+  width: 8.5rem;
+  max-width: none;
   height: auto;
-  /* Fades the cut photo's base into the band, like a bust standing behind a desk. */
-  mask-image: linear-gradient(180deg, #000 72%, transparent);
+  filter: drop-shadow(0 6px 14px rgb(5 8 16 / 0.6));
 }
 
 .qs-bubble {
   grid-area: bubble;
   position: relative;
-  max-width: 19rem;
-  margin: 0;
-  padding: 0.85rem 1.1rem;
+  margin: 1rem 0 0;
+  padding: 0.65rem 0.95rem;
   background: var(--color-card);
   color: var(--color-card-ink);
-  font-size: 0.95rem;
-  line-height: 1.45;
+  font-size: 1rem; /* body size: smaller read as blurry (2026-12-05) */
+  line-height: 1.4;
   text-wrap: pretty;
+  overflow-wrap: break-word; /* one very long word never runs past the bubble */
   box-shadow: 0 10px 24px -12px rgb(5 8 16 / 0.8);
+  pointer-events: auto;
+  /* As wide as her line needs, so a short line leaves no empty bubble. */
+  justify-self: start;
+  width: fit-content;
 }
 
+/* At Full, while her live model loads (guide-model.ts sets data-guide), her bubble stays hidden: she appears
+   first, then her bubble. On phones her still stays meanwhile and her live model fades in over it; on desktop
+   the wait shows instead (the end of this file). */
+.qs[data-guide] .qs-bubble {
+  visibility: hidden;
+}
+
+/* She's in a dossier (guide-model.ts): her bubble here would point at an empty spot. */
+.qs[data-guide-away] .qs-bubble {
+  visibility: hidden;
+}
+
+.qs-summon,
+.qs-desk {
+  display: none;
+}
+
+/* Holds the trace filter. Not display: none, which some browsers treat as a missing filter. */
+.qs-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Her still failed to load (the assets site is down): the hero portrait, a wider bust, fits the box whole. */
+.qs-still[data-fallen] {
+  position: static;
+  width: 100%;
+  height: auto;
+  translate: none;
+}
+
+/* Her live model's stage (guide-model.ts). Phones: her bust's own box and fade, over the still; it lets
+   every tap through, and guide-model.ts tests taps on her. */
+.qs-stage {
+  grid-area: host;
+  align-self: start;
+  position: relative;
+  z-index: 2;
+  height: 10.25rem;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, #000 68%, transparent);
+}
+
+/* Her live model, over the still. */
+.qs-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* While her line types (quests-motion.ts), the part not yet said holds its place, invisible. */
+.qs-unsaid {
+  opacity: 0;
+}
+
+/* Points left, at her face. */
 .qs-bubble::after {
   content: "";
   position: absolute;
-  top: 50%;
+  top: 1.5rem;
   left: -0.6rem;
   border: 0.6rem solid transparent;
   border-right-color: var(--color-card);
   border-left: 0;
   translate: 0 -50%;
+}
+
+/* Keeps a card's focused link or button clear of her when focus scrolls it into view. */
+@media (max-width: 1023.98px) {
+  .qs-cards :is(a, button) {
+    scroll-margin-bottom: 11rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .qs-bubble {
+    border: 1px solid CanvasText;
+  }
+
+  .qs-bubble::after {
+    display: none;
+  }
 }
 
 /* ---------- The board: title row and cards ---------- */
@@ -68,7 +169,7 @@
   align-items: end;
   justify-content: space-between;
   gap: 1rem 1.5rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: 3rem;
 }
 
 .qs-title {
@@ -139,34 +240,70 @@
 /* Desktop: the guide on the left, the cards dealt at an angle on the right. */
 @media (min-width: 1024px) {
   .qs-inner {
-    grid-template-columns: 17rem minmax(0, 1fr);
+    /* Small laptops keep the old 17rem, so the three cards don't narrow. */
+    grid-template-columns: clamp(17rem, 21vw, 19rem) minmax(0, 1fr);
     gap: 3rem;
     align-items: start;
   }
 
+  /* Sticky beside the cards, her head level with the title. Her bubble hangs just above her head and
+     grows upward (a long line rises past the title), so a longer or shorter line never moves her. */
   .qs-guide {
-    position: sticky;
+    --qs-above: 4rem;
+    order: 0;
     top: 6rem;
+    bottom: auto;
     grid-template-columns: 1fr;
-    grid-template-areas:
-      "bubble"
-      "bust";
-    justify-items: start;
-    gap: 1.25rem;
+    grid-template-areas: "host";
+    margin: 0;
+    padding: var(--qs-above) 0 0;
+    pointer-events: auto;
   }
 
-  .qs-bust {
-    width: 17rem;
+  .qs-bubble,
+  .qs-summon {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% - var(--qs-above) + 0.9rem);
+    width: fit-content;
+    margin: 0 auto;
+  }
+
+  /* Her upper body, as tall as the screen allows. The still is drawn taller than the box, so she
+     shows head to hips and her lower edge fades into the band, like a receptionist behind a desk. */
+  .qs-host {
+    height: min(40rem, 100svh - 13rem);
+    mask-image: linear-gradient(180deg, #000 76%, transparent);
+  }
+
+  /* Her column's box, widened so her arms are never cut off when she moves. She may cross the cards then. */
+  .qs-stage {
+    align-self: stretch;
+    height: auto;
+    margin-inline: -45%;
+    mask-image: linear-gradient(180deg, #000 76%, transparent);
+  }
+
+  /* The still matches her live framing: the top 40% of her height (the still holds 55%, so 137.5%),
+     lifted past the empty canvas above her hair. */
+  .qs-still {
+    position: static;
+    display: block;
+    width: auto;
+    height: 137.5%;
+    margin-inline: auto;
+    translate: 0 -8%;
+    filter: none;
   }
 
   .qs-bubble::after {
     top: auto;
     bottom: -0.6rem;
-    left: 3rem;
+    left: 50%;
     border: 0.6rem solid transparent;
     border-top-color: var(--color-card);
     border-bottom: 0;
-    translate: 0;
+    translate: -50% 0;
   }
 
   .qs-cards {
@@ -178,8 +315,20 @@
   }
 
   .qs-cards .quest-card {
+    /* Tall enough to stand beside her. */
+    min-height: min(38rem, 100svh - 15rem);
     /* Each card turned on its own, as if dealt toward the guide on the left. */
     transform: perspective(1100px) rotateY(-20deg);
+  }
+
+  /* The extra height goes to the cover art (4:3 at least), not to a gap above the Result. */
+  .qs-cards .qc-art {
+    flex: 1 0 auto;
+  }
+
+  /* The tall art shows a narrow slice of a wide cover: keep its middle, where the logos sit. */
+  .qs-cards .qc-art img {
+    object-position: top center;
   }
 
   /* Each column steps down a little more, like cards laid out in a row. */
@@ -200,5 +349,258 @@
 
   html:not([data-motion-level="off"]) .qs-cards .quest-card {
     transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* ---------- The wait: while her live model loads (desktop, Motion Full) ----------
+   guide-model.ts moves data-guide through three states:
+   "loading"   she's away: a placard on her counter, and a desk bell that dings twice;
+   "summoning" her files are coming in: the placard tips over, Zest's line shows, her outline draws in;
+   "arriving"  her live model fades in over the outline while the rest fades out.
+   data-guide-view (the section on screen) holds each sequence until the guest can see it. Every loop ends
+   within 5 seconds, then rests. */
+@media (min-width: 1024px) {
+  .qs[data-guide] :is(.qs-summon, .qs-desk) {
+    display: block;
+  }
+
+  /* She's away while loading; her outline shows while she's summoned (below). */
+  .qs[data-guide] .qs-still {
+    visibility: hidden;
+  }
+
+  /* Where her bubble goes, Zest speaks instead. */
+  .qs-summon {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-system);
+    opacity: 0;
+  }
+
+  /* Her counter: a line across the column at her waist, where her picture fades out. */
+  .qs-desk {
+    grid-area: host;
+    align-self: stretch; /* the guide grid aligns its items to the start */
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .qs-desk::before {
+    content: "";
+    position: absolute;
+    inset-inline: 8%;
+    top: 64%;
+    border-top: 1px solid color-mix(in srgb, var(--color-ice) 28%, transparent);
+  }
+
+  /* A standing card leaning back a little, set on the counter. */
+  .qs-sign {
+    position: absolute;
+    bottom: 36%;
+    left: 50%;
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.7rem 0.9rem 0.6rem;
+    translate: -62% 0;
+    transform: perspective(500px) rotateX(14deg);
+    transform-origin: 50% 100%;
+    background: var(--color-card);
+    border-bottom: 3px solid var(--color-card-edge);
+    color: var(--color-card-ink);
+    text-align: center;
+    box-shadow: 0 12px 20px -10px rgb(5 8 16 / 0.7);
+  }
+
+  .qs-sign-head {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .qs-sign-note {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: var(--color-card-muted);
+  }
+
+  .qs-bell {
+    position: absolute;
+    bottom: calc(36% - 0.2rem);
+    left: calc(50% + 4.6rem);
+    width: 3.25rem;
+    color: var(--color-ice);
+    overflow: visible;
+  }
+
+  .qs-bell-body {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .qs-ring {
+    color: var(--color-system);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Her outline: her still, drawn through the trace filter (QuestsSection.astro). */
+  .qs:is([data-guide="summoning"], [data-guide="arriving"]) .qs-still {
+    visibility: visible;
+    filter: url(#qs-trace);
+  }
+
+  .qs:is([data-guide="summoning"], [data-guide="arriving"]) .qs-summon {
+    opacity: 1;
+  }
+
+  .qs[data-guide="arriving"] :is(.qs-still, .qs-summon, .qs-desk) {
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Ding: the plunger is struck, the bell hops and rocks, rings go out, and the placard jolts. Twice. */
+  html[data-motion-level="full"] .qs[data-guide="loading"] {
+    & .qs-bell-body {
+      animation: qs-ding 2.2s 0.5s 2 both;
+    }
+
+    & .qs-ring {
+      animation: qs-ring 2.2s 0.5s 2 both;
+    }
+
+    & .qs-sign {
+      animation: qs-jolt 2.2s 0.5s 2 both;
+    }
+  }
+
+  /* Summoned: the placard tips over backwards and the bell goes, her outline draws up from the counter, and
+     Zest's line breathes until she arrives. */
+  html[data-motion-level="full"] .qs:is([data-guide="summoning"], [data-guide="arriving"]) {
+    & .qs-sign {
+      animation: qs-tip 380ms cubic-bezier(0.55, 0, 0.75, 0) both;
+    }
+
+    & .qs-bell {
+      animation: qs-out 260ms ease-out both;
+    }
+
+    /* The counter goes too, so it never crosses her outline. */
+    & .qs-desk::before {
+      animation: qs-out 300ms 200ms ease-out both;
+    }
+
+    & .qs-still {
+      animation: qs-draw 900ms 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+
+  /* Summoning only: arriving drops it, so the line's fade-out transition can run. */
+  html[data-motion-level="full"] .qs[data-guide="summoning"] .qs-summon {
+    animation:
+      qs-in 300ms ease-out both,
+      qs-breathe 1.2s 300ms ease-in-out 2 alternate both;
+  }
+
+  /* html[data-motion-level] outranks the rules above, whose animation shorthand would reset the play state. */
+  html[data-motion-level] .qs:not([data-guide-view]) :is(.qs-bell, .qs-bell-body, .qs-ring, .qs-sign, .qs-still, .qs-summon) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes qs-ding {
+  0%,
+  6% {
+    transform: none;
+  }
+  9% {
+    transform: translateY(1.5px) scaleY(0.94);
+  }
+  15% {
+    transform: translateY(-3px) rotate(-7deg);
+  }
+  22% {
+    transform: rotate(6deg);
+  }
+  29% {
+    transform: rotate(-3deg);
+  }
+  36%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes qs-ring {
+  0%,
+  9% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  14% {
+    opacity: 1;
+  }
+  40%,
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes qs-jolt {
+  0%,
+  10% {
+    rotate: 0deg;
+  }
+  15% {
+    rotate: -2deg;
+  }
+  22% {
+    rotate: 1.2deg;
+  }
+  30%,
+  100% {
+    rotate: 0deg;
+  }
+}
+
+@keyframes qs-tip {
+  to {
+    transform: perspective(500px) rotateX(90deg);
+    opacity: 0;
+  }
+}
+
+@keyframes qs-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes qs-draw {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes qs-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes qs-breathe {
+  to {
+    opacity: 0.45;
   }
 }

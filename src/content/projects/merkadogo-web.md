@@ -9,8 +9,11 @@ role: Solo build
 team: Solo
 result: The map and pathfinding were rebuilt in MerkadoGO
 skills: [JavaScript, Vite, SVG, Firebase]
+guideLine: "A browser map of the market, with routes to every stall. Tan built it alone to prove the idea, and the team rebuilt it in MerkadoGO." # draft
+dossierLine: "Tan built and tested all of it alone in plain JavaScript. Its search works in English, Tagalog and Central Bicolano."
 cover: ../../assets/quests/merkadogo-web.png
 coverAlt: A color-coded floor plan of the Ligao City Public Market with labeled sections and a stall search bar.
+coverPosition: "0% 0%"
 repo: https://github.com/KuraiKutsuki/MerkadoGo-WebApp
 live: https://merkadogo-web.vercel.app
 chapters:

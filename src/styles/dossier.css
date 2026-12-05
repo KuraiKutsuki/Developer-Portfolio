@@ -91,23 +91,43 @@
   translate: 0 -50%;
 }
 
-/* The snap, at the flap's center, above the disc. */
-.ds-flap::after {
-  content: "";
+/* The snap, at the flap's center, above the disc. The flap lies open, so it shows the snap's back: a flat
+   brushed-metal washer with the rivet through its middle. */
+.ds-flap::after,
+.ds-snap {
   position: absolute;
   z-index: 2;
   top: 50%;
   left: 50%;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.ds-flap::after {
+  content: "";
+  width: 1.125rem;
+  height: 1.125rem;
+  background:
+    radial-gradient(circle, #6f7a8e 0 0.12rem, #d3d8e1 0.13rem 0.2rem, #7f8a9e 0.21rem 0.25rem, transparent 0.26rem),
+    conic-gradient(from 20deg, #a7b0bf, #e9ecf1, #98a2b4, #dce0e7, #a2abbb, #eef0f4, #a7b0bf);
+  box-shadow:
+    inset 0 0 0 1px rgb(96 108 130 / 0.65),
+    0 0 0 2px rgb(160 172 194 / 0.4),
+    0 1px 2px rgb(16 24 44 / 0.25);
+}
+
+/* The snap's cap, its outside: a domed white face with a pressed center, seated in a ring on the plastic.
+   Larger than the back, so it covers it. dossier.ts shows it only while the flap is folded shut. */
+.ds-snap {
+  z-index: 3;
   width: 1.375rem;
   height: 1.375rem;
-  border-radius: 50%;
-  /* A snap's cap: a domed white face with a pressed center, seated in a ring on the plastic. */
   background: radial-gradient(circle at 50% 50%, #e2e6ee 0 0.25rem, #f8f9fc 0.3rem);
   box-shadow:
     inset 0 -2px 3px rgb(120 132 156 / 0.45),
     0 0 0 3px rgb(160 172 194 / 0.55),
     0 1px 3px 3px rgb(16 24 44 / 0.25);
-  translate: -50% -50%;
+  opacity: 0;
 }
 
 /* The page behind stays put; the gutter keeps it from shifting sideways. */
@@ -211,7 +231,7 @@ html[data-dossier-open] body :not(.dossier, .dossier *)::after {
 }
 
 .ds-rank {
-  font-size: 1.5rem; /* the letter is 1.75em of this */
+  font-size: clamp(2rem, 1.4rem + 1.2vw, 2.75rem); /* the letter is 1.75em of this */
 }
 
 .ds-name {
@@ -234,16 +254,6 @@ html[data-dossier-open] body :not(.dossier, .dossier *)::after {
   color: var(--color-card-muted);
   font-size: 0.875rem;
   line-height: 1.4;
-}
-
-.ds-xp {
-  flex: none;
-  margin: 0.125rem 0 0;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .ds-facts {
@@ -520,5 +530,101 @@ html[data-motion-level="full"] {
     width: min(17rem, 88%);
     margin: -0.75rem 0.5rem 0 auto;
     padding-top: 1rem;
+  }
+}
+
+/* Yuzu's bust (guide-model.ts: desktop at Motion Full, with room beside the envelope): her canvas moves here
+   from the Quests section, beside the envelope's bottom-left corner, her line in a small bubble over her
+   head. Inside the dialog, so a click on her never closes it. Her width (13rem up to 26rem) is the room
+   left of the envelope; her summoning in and out is guide-model.ts's. */
+.ds-guide {
+  position: absolute;
+  right: calc(100% + 1.25rem);
+  bottom: 0;
+  /* Over the papers: the polaroid hangs off the envelope's left edge, above her bubble. */
+  z-index: 100;
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  width: 13rem;
+}
+
+.ds-bubble {
+  position: relative;
+  width: fit-content;
+  /* Clear of the polaroid, which hangs 6rem off the envelope's left edge (her box sits 1.25rem from it), with a margin. */
+  max-width: max(12rem, 100% - 12rem);
+  margin: 0;
+  padding: 0.65rem 0.95rem;
+  background: var(--color-card);
+  color: var(--color-card-ink);
+  font-size: 1rem; /* the dossier's body size: smaller read as blurry beside the papers (2026-12-05) */
+  line-height: 1.4;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  box-shadow: 0 10px 24px -12px rgb(5 8 16 / 0.8);
+  /* Pops from its tail, at her head. */
+  transform-origin: 50% 100%;
+}
+
+/* Points down, at her head. */
+.ds-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -0.55rem;
+  left: 50%;
+  border: 0.55rem solid transparent;
+  border-top-color: var(--color-card);
+  border-bottom: 0;
+  translate: -50% 0;
+}
+
+.ds-bubble:empty {
+  visibility: hidden;
+}
+
+/* Head to chest, fading out below like her bust in the Quests section. */
+.ds-bust {
+  grid-area: 2 / 1;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 13 / 15;
+  overflow: clip; /* her outline runs past the box (.ds-outline) */
+  mask-image: linear-gradient(180deg, #000 72%, transparent);
+}
+
+/* Her live model's stage here (guide-model.ts): her box, widened so her hands are never cut off when she
+   gestures. They may cross the papers then; the stage lets pointer events through to her box below, where a
+   click on her is caught. */
+.ds-stage {
+  grid-area: 2 / 1;
+  justify-self: stretch;
+  position: relative;
+  margin-inline: -45%;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, #000 72%, transparent);
+}
+
+/* Her outline while she's summoned here (guide-model.ts): her still, framed like her bust. The still holds the
+   top 55% of her height and the bust shows 30%, so it's 55/30 of the box tall, lifted 8% past the empty
+   canvas above her hair (as in the section). */
+.ds-outline {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: calc(100% * 55 / 30);
+  translate: -50% -8%;
+  visibility: hidden;
+}
+
+@media (forced-colors: active) {
+  .ds-bubble {
+    border: 1px solid CanvasText;
+  }
+
+  .ds-bubble::after {
+    display: none;
   }
 }

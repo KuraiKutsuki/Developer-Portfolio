@@ -4,9 +4,10 @@
 import "../../styles/quests.css";
 import "../../styles/glitch.css";
 import { getCollection } from "astro:content";
-import { Image } from "astro:assets";
 import { questOrder } from "../../lib/quests";
 import { questsSection } from "../../data/quests";
+import { GUIDE_STILL } from "../../data/guide";
+import { zest } from "../../data/zest";
 import portrait from "../../assets/player/portrait.png";
 import QuestCard from "../records/QuestCard.astro";
 import FrameButton from "../ui/FrameButton.astro";
@@ -17,9 +18,59 @@ const quests = questOrder(await getCollection("projects"));
 
 <section class="qs" id="quests" aria-labelledby="qs-title">
   <div class="qs-inner">
+    {/* Yuzu, the guild's receptionist. Her still is the whole guide without script, and at Reduced and Off. */}
     <div class="qs-guide">
-      <p class="qs-bubble">{questsSection.guideLine}</p>
-      <Image src={portrait} alt="" class="qs-bust" widths={[240, 544]} sizes="(min-width: 1024px) 17rem, 7rem" />
+      <p class="qs-bubble">{questsSection.lines.welcome}</p>
+      <div class="qs-host">
+        <img
+          class="qs-still"
+          src={GUIDE_STILL}
+          data-fallback={portrait.src}
+          alt=""
+          width="286"
+          height="900"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      {/* While her live model loads (guide-model.ts sets data-guide): first her counter with its placard and
+          bell, then Zest's line as her outline draws in. Hidden unless she loads, so never seen without script. */}
+      <p class="qs-summon" aria-hidden="true">{zest.summoning}</p>
+      <div class="qs-desk" aria-hidden="true">
+        <div class="qs-sign">
+          <span class="qs-sign-head">{questsSection.away.sign}</span>
+          <span class="qs-sign-note">{questsSection.away.note}</span>
+        </div>
+        <svg class="qs-bell" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path class="qs-ring" d="M5 8q-3 4 0 8M9 10q-1.5 2 0 4M39 8q3 4 0 8M35 10q1.5 2 0 4" />
+          <g class="qs-bell-body">
+            <path d="M22 9v-3M18.5 5.5h7" />
+            <path d="M9 26a13 13 0 0 1 26 0Z" fill="var(--color-nebula-light)" />
+            <path d="M6 28.5h32" />
+          </g>
+        </svg>
+      </div>
+      {/* Her outline while she's summoned: an edge around her still's own shape, in Zest blue. */}
+      <svg class="qs-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="qs-trace" color-interpolation-filters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="grown" />
+          <feComposite in="grown" in2="SourceAlpha" operator="out" result="edge" />
+          <feFlood flood-color="#3d9bff" />
+          <feComposite in2="edge" operator="in" result="line" />
+          {/* Inside the line, her own picture in faint Zest blue, brighter where she is lighter, so she reads. */}
+          <feColorMatrix
+            in="SourceGraphic"
+            type="matrix"
+            values="0 0 0 0 0.239  0 0 0 0 0.608  0 0 0 0 1  0.11 0.36 0.04 0 0"
+            result="tone"
+          />
+          <feComposite in="tone" in2="SourceAlpha" operator="in" result="fill" />
+          <feMerge>
+            <feMergeNode in="fill" />
+            <feMergeNode in="line" />
+          </feMerge>
+        </filter>
+      </svg>
     </div>
 
     <div class="qs-board">
@@ -38,16 +89,24 @@ const quests = questOrder(await getCollection("projects"));
       <ul class="qs-cards" id="qs-cards" role="list">
         {
           quests.map(({ id, data }, i) => (
-            <li data-quest-index={i}>
+            <li
+              data-quest-index={i}
+              data-guide-line={data.guideLine}
+              data-dossier-line={data.dossierLine}
+              data-guide-voice={data.guideVoice}
+              data-dossier-voice={data.dossierVoice}
+            >
               <QuestCard
                 title={data.title}
                 subtitle={data.subtitle}
                 rank={data.rank}
                 status={data.status}
                 skills={data.skills}
+                date={data.date}
                 facts={data.result ? [["Result", data.result]] : []}
                 cover={data.cover}
                 coverAlt={data.coverAlt}
+                coverPosition={data.coverPosition}
                 headingLevel={3}
                 id={`q-${id}`}
                 dossier={`dossier-${id}`}
@@ -65,4 +124,5 @@ const quests = questOrder(await getCollection("projects"));
   </div>
 
   {quests.map((entry) => <QuestDossier id={`dossier-${entry.id}`} entry={entry} />)}
+  <script type="application/json" id="qs-lines" is:inline set:html={JSON.stringify(questsSection.lines).replace(/</g, "\\u003c")} />
 </section>

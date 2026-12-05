@@ -47,7 +47,7 @@ describe("Hero", () => {
     // The résumé is the Player's own record: its hover is tangerine (an Owner Rule exception).
     expect(html).toMatch(/<a[^>]*href="\/resume\.pdf"[^>]*class="fb fb-primary fb-md fb-player"/);
     expect(html).toMatch(/<a[^>]*href="mailto:[^"]*"[^>]*class="fb fb-secondary fb-md"/);
-    expect(html).toMatch(/<a[^>]*href="#quests"[^>]*class="chev chev-right"[^>]*>\s*View quests/);
+    expect(html).toMatch(/<a[^>]*href="#quests"[^>]*class="chev chev-right"[^>]*>\s*View Projects/);
     expect(html).toMatch(/<a[^>]*href="#quests"[^>]*class="chev chev-down[^"]*"[^>]*aria-label="Next: Quests"/);
   });
 

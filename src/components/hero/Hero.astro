@@ -4,7 +4,7 @@ import "../../styles/glitch.css";
 import { hero } from "../../data/hero";
 import { player } from "../../data/player";
 import { getCollection } from "astro:content";
-import { skillLevels, totalXp } from "../../lib/leveling";
+import { skillLevels } from "../../lib/leveling";
 import { questOrder } from "../../lib/quests";
 import portrait from "../../assets/player/portrait.png";
 import dizzy from "../../assets/player/dizzy.webp";
@@ -14,9 +14,8 @@ import FrameButton from "../ui/FrameButton.astro";
 import ChevronLink from "../ui/ChevronLink.astro";
 import { burst, rng } from "../../lib/lightning";
 
-// questOrder drops E-ranked projects: they are not listed and give no XP, so every total adds up.
+// questOrder drops E-ranked projects: they are not listed, so they don't count either.
 const quests = questOrder(await getCollection("projects")).map(({ data: { rank, status, skills } }) => ({ rank, status, skills }));
-const xp = totalXp(quests);
 const cleared = quests.filter((q) => q.status === "cleared").length;
 const skills = skillLevels(quests).length;
 // The entrance's gold energy burst (the user's reference was gold), seeded so every build draws the same one.
@@ -41,7 +40,7 @@ const energy = burst(rng(20261130), 34);
         Résumé <span class="fb-note">PDF</span><span class="sr-only">, opens in a new tab</span>
       </FrameButton>
       <FrameButton href={`mailto:${player.contact.email}`}>Email Me</FrameButton>
-      <ChevronLink href="#quests">View quests</ChevronLink>
+      <ChevronLink href="#quests">View Projects</ChevronLink>
     </div>
   </div>
   <div class="hero-card">
@@ -50,7 +49,6 @@ const energy = burst(rng(20261130), 34);
       handle={player.handle}
       className={player.className}
       rank={player.rank}
-      xp={xp}
       quests={cleared}
       skills={skills}
       abilities={player.abilities}

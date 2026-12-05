@@ -1,6 +1,6 @@
 import { RANKS, type Rank } from "./leveling";
 
-// The order quests are listed in: E dropped (not listed, no XP), then rank S→D, newest first, then title.
+// The order quests are listed in: E dropped (not listed), then rank S→D, newest first, then title.
 export const questOrder = <T extends { data: { rank: Rank; date: Date; title: string } }>(entries: T[]): T[] =>
   entries
     .filter((q) => q.data.rank !== "E")

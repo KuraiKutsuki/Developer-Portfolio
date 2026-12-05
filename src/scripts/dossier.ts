@@ -4,6 +4,7 @@
 // The motion is WAAPI, not Anime.js: the Anime.js loop is paused while a dossier is open.
 import { engine } from "animejs";
 import { motionLevel } from "./settings";
+import { timeAtProgress, type Bezier } from "../lib/easing";
 
 let undo: (() => void) | undefined;
 let paused: Animation[] = [];
@@ -95,6 +96,20 @@ const OUT = { duration: 650, split: 0.4, ease: ["cubic-bezier(0.45, 0, 0.55, 1)"
 const IN = { duration: 460, split: 0.55, ease: ["cubic-bezier(0.5, 0, 0.2, 1)", "cubic-bezier(0.55, 0, 1, 0.45)"] };
 const FLAP_SHUT = "perspective(40rem) rotateY(-180deg)";
 const FLAP_OPEN = "perspective(40rem) rotateY(0deg)";
+const FLAP_OPEN_EASE: Bezier = [0.16, 1, 0.3, 1];
+const FLAP_SHUT_EASE: Bezier = [0.55, 0, 1, 0.45];
+const bezier = (b: Bezier) => `cubic-bezier(${b.join(", ")})`;
+
+/** The snap's cap shows only while the flap is folded shut: it turns off (or on) at the moment the fold
+    passes 90 degrees, so the open flap shows the snap's back. */
+function snapFace(snap: HTMLElement, ease: Bezier, opening: boolean, timing: KeyframeAnimationOptions): Animation {
+  const at = timeAtProgress(ease, 0.5);
+  const [before, after] = opening ? [1, 0] : [0, 1];
+  return snap.animate(
+    [{ opacity: before }, { opacity: before, offset: at }, { opacity: after, offset: at }, { opacity: after }],
+    timing,
+  );
+}
 
 const animated = () => wide() && motionLevel() === "full";
 
@@ -116,10 +131,12 @@ function paperFrames(dialog: HTMLDialogElement, el: HTMLElement, out: boolean): 
 /** Opening (Full motion, desktop): the flap swings open, then the sheet, the polaroid and the note come out. */
 function playOpen(dialog: HTMLDialogElement): Animation[] {
   const flap = dialog.querySelector<HTMLElement>(".ds-flap")!;
+  const snap = dialog.querySelector<HTMLElement>(".ds-snap")!;
   const close = dialog.querySelector<HTMLElement>(".ds-close")!;
   const papers = [...dialog.querySelectorAll<HTMLElement>("[data-drag]")];
   return [
-    flap.animate([{ transform: FLAP_SHUT }, { transform: FLAP_OPEN }], { duration: 280, delay: 120, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" }),
+    flap.animate([{ transform: FLAP_SHUT }, { transform: FLAP_OPEN }], { duration: 280, delay: 120, easing: bezier(FLAP_OPEN_EASE), fill: "backwards" }),
+    snapFace(snap, FLAP_OPEN_EASE, true, { duration: 280, delay: 120, fill: "backwards" }),
     close.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 320, fill: "backwards" }),
     ...papers.map((el, i) => el.animate(paperFrames(dialog, el, true), { duration: OUT.duration, delay: 340 + i * 100, fill: "backwards" })),
   ];
@@ -128,13 +145,15 @@ function playOpen(dialog: HTMLDialogElement): Animation[] {
 /** Closing: the papers go back in, note first, then the flap folds shut. */
 function playClose(dialog: HTMLDialogElement): Animation[] {
   const flap = dialog.querySelector<HTMLElement>(".ds-flap")!;
+  const snap = dialog.querySelector<HTMLElement>(".ds-snap")!;
   const close = dialog.querySelector<HTMLElement>(".ds-close")!;
   const papers = [...dialog.querySelectorAll<HTMLElement>("[data-drag]")].reverse();
   const last = (papers.length - 1) * 70 + IN.duration;
   return [
     close.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }),
     ...papers.map((el, i) => el.animate(paperFrames(dialog, el, false), { duration: IN.duration, delay: i * 70, fill: "forwards" })),
-    flap.animate([{ transform: FLAP_OPEN }, { transform: FLAP_SHUT }], { duration: 240, delay: last, easing: "cubic-bezier(0.55, 0, 1, 0.45)", fill: "forwards" }),
+    flap.animate([{ transform: FLAP_OPEN }, { transform: FLAP_SHUT }], { duration: 240, delay: last, easing: bezier(FLAP_SHUT_EASE), fill: "forwards" }),
+    snapFace(snap, FLAP_SHUT_EASE, false, { duration: 240, delay: last, fill: "forwards" }),
   ];
 }
 

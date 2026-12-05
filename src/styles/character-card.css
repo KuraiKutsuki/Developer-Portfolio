@@ -640,14 +640,14 @@
   gap: 3cqw;
 }
 
-.cc-power {
+.cc-count {
   display: inline-flex;
   align-items: baseline;
   gap: 0.7cqw;
 }
 
-/* The mock's silver sheen on the big number. */
-.cc-power-val {
+/* The mock's silver sheen on the big numbers (they took Power's place when the leveling was dropped, 2026-12-05). */
+.cc-count-val {
   font-family: var(--font-bebas);
   font-size: 9.6cqw;
   line-height: 0.85;
@@ -660,47 +660,13 @@
   filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.95)) drop-shadow(0 0 8px rgb(from var(--card-accent) r g b / 0.4));
 }
 
-.cc-power-lbl {
+.cc-count-lbl {
   color: #e2e8f0;
   font-family: var(--font-oswald);
   font-size: 3.5cqw;
   font-weight: 700;
   text-shadow: 0 2px 4px rgb(0 0 0 / 0.95);
   text-transform: uppercase;
-}
-
-.cc-sub-pair {
-  display: flex;
-  align-items: center;
-  gap: 2.2cqw;
-  padding: 0.5cqw 2cqw;
-  border: 1px solid rgb(255 255 255 / 0.22);
-  border-radius: 5px;
-  background: rgb(8 6 16 / 0.82);
-}
-
-.cc-mini {
-  display: flex;
-  align-items: baseline;
-  gap: 0.8cqw;
-}
-
-.cc-mini-lbl {
-  color: var(--card-accent-bright);
-  font-family: var(--font-rajdhani);
-  font-size: max(2.35cqw, 0.625rem);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.cc-mini-val {
-  color: #ffffff;
-  font-family: var(--font-bebas);
-  font-size: 4.5cqw;
-  line-height: 0.9;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 4px rgb(0 0 0 / 0.95);
 }
 
 .cc-serial {

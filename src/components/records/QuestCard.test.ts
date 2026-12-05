@@ -12,8 +12,6 @@ const render = async (props: Record<string, unknown> = {}) => {
 
 /** The opening tag of the card's root element. */
 const rootTag = (html: string) => html.match(/<article[^>]*class="quest-card[^>]*>/)![0];
-const visibleText = (html: string) =>
-  html.replace(/<span class="sr-only">[^<]*<\/span>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
 describe("QuestCard", () => {
   it("names the article by its title heading, linked when there is an href", async () => {
@@ -23,21 +21,21 @@ describe("QuestCard", () => {
     expect(await render({ headingLevel: 3 })).toMatch(/<h3[^>]*class="qc-title"[^>]*>Portfolio System<\/h3>/);
   });
 
-  it("reads the rank once, without its XP (the XP chip says it)", async () => {
+  it("reads the rank, and shows no XP (dropped 2026-12-05)", async () => {
     const html = await render();
     expect(html).toContain('<span class="sr-only">Rank A</span>');
-    expect(html.match(/700 XP/g)).toHaveLength(1);
+    expect(html).not.toMatch(/XP/);
   });
 
-  it("shows earned XP when cleared and a pending reward when in progress", async () => {
-    const cleared = await render();
-    expect(cleared).toMatch(/<p class="qc-xp"[^>]*>\s*700 XP<span class="sr-only"> earned<\/span>/);
-    expect(cleared).toContain(">Cleared<");
+  it("puts the month and year cleared in the status chip, in UTC; none while in progress", async () => {
+    const chip = (await render({ date: new Date("2026-11-01") })).match(/<p class="qc-status"[^>]*>[\s\S]*?<\/p>/)![0];
+    expect(chip).toMatch(/Cleared[\s\S]*<time datetime="2026-11"[^>]*>Nov 2026<\/time>/);
+    expect(await render({ date: new Date("2026-11-01"), status: "in-progress" })).not.toContain("qc-date");
+  });
 
-    const pending = await render({ status: "in-progress" });
-    expect(pending).toMatch(/<p class="qc-xp"[^>]*data-pending/);
-    expect(pending).toContain("<span class=\"sr-only\"> when cleared</span>");
-    expect(visibleText(pending)).toContain("In progress Reward 700 XP");
+  it("names its status: Cleared or In progress", async () => {
+    expect(await render()).toContain(">Cleared<");
+    expect(await render({ status: "in-progress" })).toContain(">In progress<");
   });
 
   it("keeps the magnifier out of the tab order and the accessibility tree, and only with an href", async () => {

@@ -2,7 +2,6 @@
    display type, never cut corners, brackets or glow. The light cards' -ink colors don't apply here. */
 
 .quest-card {
-  --rank-xp-color: var(--color-muted);
   --line: color-mix(in srgb, var(--color-ice) 26%, transparent);
 
   position: relative;
@@ -177,35 +176,10 @@ button.qc-link {
   background: var(--color-system);
 }
 
-/* XP, top right, as bare text. Earned: reward gold. Not yet earned: labelled "Reward", with the
-   number dimmed. A soft dark shadow (not a glow) keeps it readable over any cover art. */
-.qc-xp {
-  position: absolute;
-  top: 0.8rem;
-  right: 0.875rem;
-  margin: 0;
-  color: var(--color-reward);
-  font-family: var(--font-display);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  text-shadow:
-    0 1px 2px rgb(2 5 12 / 0.9),
-    0 0 8px rgb(2 5 12 / 0.7);
-}
-
-.qc-xp[data-pending] {
-  color: var(--color-muted);
-  font-weight: 600;
-}
-
-.qc-xp-label {
-  margin-right: 0.25em;
-  color: var(--color-reward);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/* When it was cleared, inside the status chip ("Cleared · Nov 2026"), a step lighter than the status
+   (2026-12-05: it took the XP's place). */
+.qc-date {
+  font-weight: 500;
 }
 
 /* ---------- Rank and title ---------- */

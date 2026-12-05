@@ -21,9 +21,9 @@ describe("QuestDossier", () => {
     expect(html).toMatch(/<button[^>]*commandfor="d-test"[^>]*command="close"[^>]*aria-label="Close"|<button[^>]*command="close"[^>]*commandfor="d-test"/);
   });
 
-  it("shows the problem and the solution, skipping a missing one", async () => {
+  it("shows the problem, the solution and my part, skipping a missing one", async () => {
     const plates = (html: string) => [...html.matchAll(/<h3 class="ds-plate"[^>]*>([^<]+)<\/h3>/g)].map((m) => m[1]);
-    expect(plates(await render(await entry("pieces-of-home")))).toEqual(["Overview", "The problem", "The solution", "Tech stack", "Links"]);
+    expect(plates(await render(await entry("pieces-of-home")))).toEqual(["Overview", "The problem", "The solution", "My part", "Tech stack", "Links"]);
     const full = await entry("pieces-of-home");
     const { problem: _problem, ...rest } = full.data.chapters!;
     const html = await render({ ...full, data: { ...full.data, chapters: rest } });
@@ -31,9 +31,10 @@ describe("QuestDossier", () => {
     expect(plates(html)).toContain("The solution");
   });
 
-  it("reads the rank and XP aloud once", async () => {
+  it("reads the rank aloud, and shows no XP (dropped 2026-12-05)", async () => {
     const html = await render(await entry("pieces-of-home"));
-    expect(html).toMatch(/<span class="sr-only">Rank S, <\/span>1,000 XP/);
+    expect(html).toContain('<p class="sr-only">Rank S</p>');
+    expect(html).not.toMatch(/\bXP\b/);
   });
 
   it("opens its links in a new tab and says so; GitHub only with a repo", async () => {

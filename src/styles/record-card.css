@@ -4,8 +4,6 @@
 .record-card {
   /* Bright colors fail on this light surface, so everything inside switches to its -ink variant. */
   --focus-ring: var(--color-link-ink);
-  --xp-fill: var(--color-player-ink);
-  --xp-track: var(--color-card-edge);
 
   display: flex;
   flex-direction: column;
@@ -123,7 +121,7 @@
 
 /* ---------- Rank badge ---------- */
 
-/* A bare true-italic letter in its tier color, then the rank's XP. No plate, the same mark as the
+/* A bare true-italic letter in its tier color. No plate, the same mark as the
    quest card's, only smaller. */
 .rank-badge {
   display: inline-flex;
@@ -158,19 +156,6 @@
   font-style: italic;
   font-weight: 700;
   line-height: 1;
-}
-
-.rb-xp {
-  color: var(--rank-xp-color, var(--color-card-muted));
-  font-family: var(--font-display);
-  /* Small and light, so the letter carries the rank and the XP reads as its caption. */
-  font-size: 0.75em; /* ~11px, the floor for a readable caption */
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  /* A list of ranks sets --rb-xp-width: 4.6em (room for "1,000 XP") so its plates line up. */
-  min-width: var(--rb-xp-width, 0);
-  text-align: end;
 }
 
 /* ---------- Motion: only once JS has marked the card, only when motion is welcome ---------- */

@@ -7,7 +7,27 @@ import vercel from '@astrojs/vercel';
 // https://astro.build/config
 export default defineConfig({
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                // PixiJS 8's circular imports break when split across chunks ("t is not a constructor"), so it and
+                // the Live2D engine ship as one chunk, loaded only when Yuzu's live model does. The helpers every
+                // page needs (Vite's preload helper, the bundler's runtime) keep their own chunk first, or the
+                // group pulls them in and every page imports the big chunk to get them.
+                groups: [
+                  { name: 'runtime', test: /preload-helper|rolldown[\\/]runtime/, priority: 2 },
+                  { name: 'guide-libs', test: /node_modules[\\/](pixi\.js|untitled-pixi-live2d-engine)[\\/]/, priority: 1 }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
   },
 
   adapter: vercel(),

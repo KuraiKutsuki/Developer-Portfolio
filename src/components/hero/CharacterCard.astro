@@ -15,8 +15,6 @@ interface Props {
   handle: string;
   className: string;
   rank: string;
-  /** Total XP from cleared quests, shown on the card as Power. */
-  xp: number;
   quests: number;
   skills: number;
   abilities: readonly { tag: string; name: string; text: string }[];
@@ -31,7 +29,7 @@ interface Props {
   id?: string;
 }
 
-const { name, handle, className, rank, xp, quests, skills, abilities, title, status, origin, portrait, dizzy, headingLevel = 2, id = "cc-name" } = Astro.props;
+const { name, handle, className, rank, quests, skills, abilities, title, status, origin, portrait, dizzy, headingLevel = 2, id = "cc-name" } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 ---
 
@@ -255,11 +253,8 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
           <div class="cc-stats">
             <div class="cc-stats-left">
               <div class="cc-numbers">
-                <p class="cc-power"><span class="cc-power-val">{xp.toLocaleString("en-US")}</span> <span class="cc-power-lbl">Power</span></p>
-                <p class="cc-sub-pair">
-                  <span class="cc-mini"><span class="cc-mini-lbl">Quests</span> <span class="cc-mini-val">{quests}</span></span>
-                  <span class="cc-mini"><span class="cc-mini-lbl">Skills</span> <span class="cc-mini-val">{skills}</span></span>
-                </p>
+                <p class="cc-count"><span class="cc-count-val">{quests}</span> <span class="cc-count-lbl">Quests</span></p>
+                <p class="cc-count"><span class="cc-count-val">{skills}</span> <span class="cc-count-lbl">Skills</span></p>
               </div>
               <p class="cc-serial">{origin}</p>
             </div>

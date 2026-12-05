@@ -8,7 +8,7 @@ import CharacterCard from "./CharacterCard.astro";
 const render = async (props: Record<string, unknown> = {}) => {
   const container = await AstroContainer.create();
   return container.renderToString(CharacterCard, {
-    props: { ...player, xp: 1300, quests: 3, skills: 7, portrait, ...props },
+    props: { ...player, quests: 3, skills: 7, portrait, ...props },
   });
 };
 
@@ -27,9 +27,9 @@ describe("CharacterCard", () => {
   it("shows rank, stats, award and status as text", async () => {
     const t = text(await render());
     expect(t).toContain("Rank SSS");
-    expect(t).toContain("1,300 Power");
-    expect(t).toContain("Quests 3");
-    expect(t).toContain("Skills 7");
+    expect(t).not.toContain("Power");
+    expect(t).toContain("3 Quests");
+    expect(t).toContain("7 Skills");
     expect(t).toContain("NASA Space Apps 2026 Grand Champion");
     expect(t).toContain("Open to OJT &amp; internships");
   });

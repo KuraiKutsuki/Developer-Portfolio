@@ -41,12 +41,55 @@ describe("QuestsSection", () => {
     expect(html).toContain("Next quests");
   });
 
-  it("has an empty polite status and a decorative bust", async () => {
+  it("has an empty polite status", async () => {
     const html = await render();
     expect(html).toMatch(/<p[^>]*class="qs-status sr-only"[^>]*role="status"[^>]*>\s*<\/p>/);
+  });
+
+  it("introduces Yuzu in the bubble", async () => {
+    const bubble = text((await board()).match(/<p[^>]*class="qs-bubble"[^>]*>[\s\S]*?<\/p>/)![0]);
+    expect(bubble).toContain("Yuzu");
+    expect(bubble).not.toContain("Haru");
+  });
+
+  it("gives every card a hover line and a dossier line", async () => {
+    const lis = (await board()).match(/<li[^>]*data-quest-index[^>]*>/g)!;
+    expect(lis).toHaveLength(6);
+    for (const li of lis) {
+      expect(li).toMatch(/data-guide-line="[^"]+"/);
+      expect(li).toMatch(/data-dossier-line="[^"]+"/);
+    }
+  });
+
+  it("shows her still, decorative", async () => {
+    const host = (await board()).match(/<div[^>]*class="qs-host"[^>]*>[\s\S]*?<\/div>/)![0];
+    const still = host.match(/<img[^>]*class="qs-still"[^>]*>/)![0];
     // Astro writes an empty alt as a bare `alt`, which HTML reads as alt="".
-    const bust = html.match(/<img[^>]*class="qs-bust"[^>]*>/)![0];
-    expect(bust).toMatch(/\salt(="")?[\s>]/);
+    expect(still).toMatch(/\salt(="")?[\s>]/);
+    expect(still).toMatch(/src="[^"]*haru\/still\.webp"/);
+  });
+
+  it("hides her loading wait from screen readers, with the trace filter it names", async () => {
+    const html = await board();
+    expect(html).toMatch(/<p[^>]*class="qs-summon"[^>]*aria-hidden="true"[^>]*>\[Summoning the guide…\]<\/p>/);
+    const desk = html.match(/<div[^>]*class="qs-desk"[^>]*>[\s\S]*?<\/svg>/)![0];
+    expect(desk).toContain('aria-hidden="true"');
+    expect(desk).toMatch(/qs-sign-head">Back in a moment!<\/span>/);
+    expect(desk).toMatch(/qs-sign-note">Guild reception<\/span>/);
+    expect(html).toMatch(/<filter[^>]*id="qs-trace"/);
+  });
+
+  it("keeps each cover's focus point in view", async () => {
+    const card = (await board()).match(/<article[^>]*id="q-pieces-of-home"[\s\S]*?<\/article>/)![0];
+    expect(card).toMatch(/<img[^>]*style="object-position:\s*74% 0%"/);
+  });
+
+  it("ships the section's lines as JSON", async () => {
+    const json = (await render()).match(/<script type="application\/json" id="qs-lines">([\s\S]*?)<\/script>/)![1];
+    const lines = JSON.parse(json);
+    expect(lines.welcome).toEqual(expect.any(String));
+    for (const list of [lines.idle, lines.next, lines.clickHead, lines.clickFace, lines.clickBody]) expect(list.length).toBeGreaterThan(0);
+    expect(lines.voice).toEqual(expect.any(Object)); // voice clips by line text, filled as recordings arrive
   });
 
   it("never hides a card in markup and never links a card to a live site", async () => {

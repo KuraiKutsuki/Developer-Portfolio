@@ -9,8 +9,11 @@ role: QA, story planning, data integration and art direction
 team: Hackstreet Boys, 6 people
 result: Grand Champion and Global Nominee
 skills: [TypeScript, Three.js, Svelte, Cloudflare Workers]
+guideLine: "This one’s the guild’s proudest. Tan’s team of six took Grand Champion at the NASA Space Apps Challenge in Legazpi." # draft
+dossierLine: "Tan’s part: testing the game, planning the story and checking every NASA fact in it. It also took five special awards."
 cover: ../../assets/quests/pieces-of-home.png
 coverAlt: The game’s title screen, an open notebook with a sketch of a desk lamp beside the words Pieces of Home.
+coverPosition: "74% 0%"
 repo: https://github.com/Vurios/piecesofhome
 live: https://piecesofhome.pages.dev
 chapters:

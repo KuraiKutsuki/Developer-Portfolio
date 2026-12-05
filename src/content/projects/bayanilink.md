@@ -9,8 +9,11 @@ role: Solo build
 team: Solo
 result: Live demo with a real-time admin dashboard
 skills: [Next.js, Supabase, Tailwind CSS, Leaflet, Gemini API]
+guideLine: "BayaniLink is an emergency reporting app for Ligao City, with GPS-tagged reports and a live dashboard for responders. Tan built it solo." # draft
+dossierLine: "Every part is Tan’s: the map, photo uploads, live alerts and the Gemini first-aid chatbot. The reports in it are simulated."
 cover: ../../assets/quests/bayanilink.png
 coverAlt: "BayaniLink’s home page: Every second counts. Report emergencies instantly."
+coverPosition: "50% 0%"
 repo: https://github.com/KuraiKutsuki/BayaniLink
 live: https://bayani-link.vercel.app
 chapters:

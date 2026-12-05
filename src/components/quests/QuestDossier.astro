@@ -8,7 +8,6 @@ import "../../styles/record-card.css";
 import "../../styles/dossier.css";
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
-import { RANK_XP } from "../../lib/leveling";
 
 interface Props {
   id: string;
@@ -18,7 +17,6 @@ interface Props {
 const { id, entry } = Astro.props;
 const data = entry.data;
 const story = data.chapters ?? {};
-const xp = RANK_XP[data.rank].toLocaleString("en-US");
 
 // Dates with no known day are stored as the 1st, so the dossier shows month and year only.
 const date = data.date.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -29,11 +27,12 @@ const facts = (
     ["Result", data.result],
   ] as [string, string | undefined][]
 ).filter((f): f is [string, string] => !!f[1]);
-// The problem and its solution ("What I built"); a missing one is skipped.
+// The problem, its solution ("What I built") and Tan's own part in it; a missing one is skipped.
 const sections = (
   [
     ["The problem", story.problem],
     ["The solution", story.built],
+    ["My part", story.part],
   ] as [string, string | undefined][]
 ).filter((s): s is [string, string] => !!s[1]);
 const links = (
@@ -45,8 +44,8 @@ const links = (
 ---
 
 <dialog class="dossier" id={id} aria-labelledby={`${id}-title`} closedby="any">
-  {/* The envelope's flap, open on the right edge, with a disc tucked in the pocket under it; decorative. */}
-  <span class="ds-flap" aria-hidden="true"><span class="ds-disc"></span></span>
+  {/* The envelope's flap, open on the right edge, with a disc tucked in the pocket under it and the cap of its snap (shown only while it is shut); decorative. */}
+  <span class="ds-flap" aria-hidden="true"><span class="ds-disc"></span><span class="ds-snap"></span></span>
 
   <button class="ds-close" type="button" commandfor={id} command="close" aria-label="Close">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -61,7 +60,7 @@ const links = (
         <h2 id={`${id}-title`} class="ds-title">{data.title}</h2>
         <p class="ds-sub">{data.subtitle}</p>
       </div>
-      <p class="ds-xp"><span class="sr-only">Rank {data.rank}, </span>{xp} XP</p>
+      <p class="sr-only">Rank {data.rank}</p>
     </header>
 
     <h3 class="ds-plate">Overview</h3>

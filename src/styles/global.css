@@ -51,7 +51,7 @@
     -webkit-tap-highlight-color: rgb(61 155 255 / 0.25);
   }
 
-  /* In-page links (the nav's tabs, View quests) glide to their section at Full; Reduced and Off jump. */
+  /* In-page links (the nav's tabs, View Projects) glide to their section at Full; Reduced and Off jump. */
   html:not([data-motion-level="reduced"], [data-motion-level="off"]) {
     scroll-behavior: smooth;
   }

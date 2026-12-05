@@ -1,19 +1,16 @@
 ---
 import "../../styles/record-card.css";
-import { RANK_XP, type Rank } from "../../lib/leveling";
+import type { Rank } from "../../lib/leveling";
 
 interface Props {
   rank: Rank;
-  /** False when the XP is shown elsewhere (the quest card's XP chip). */
-  showXp?: boolean;
 }
 
-const { rank, showXp = true } = Astro.props;
-const xp = RANK_XP[rank].toLocaleString("en-US");
+const { rank } = Astro.props;
 ---
 
 <span class="rank-badge" data-rank={rank}
-  ><span class="sr-only">Rank {rank}{showXp && `, ${xp} XP`}</span><span class="rb-visual" aria-hidden="true"
-    ><span class="rb-letter">{rank}</span>{showXp && <span class="rb-xp">{xp} XP</span>}</span
+  ><span class="sr-only">Rank {rank}</span><span class="rb-visual" aria-hidden="true"
+    ><span class="rb-letter">{rank}</span></span
   ></span
 >

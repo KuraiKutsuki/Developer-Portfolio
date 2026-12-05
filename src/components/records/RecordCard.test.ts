@@ -54,27 +54,12 @@ describe("RankBadge", () => {
     return container.renderToString(RankBadge, { props: { rank } });
   };
 
-  it.each([
-    ["E", "50"],
-    ["D", "100"],
-    ["C", "200"],
-    ["B", "400"],
-    ["A", "700"],
-    ["S", "1,000"],
-  ])('rank %s reads as "Rank %s, %s XP" once, with the letter hidden', async (rank, xp) => {
+  it.each(["E", "D", "C", "B", "A", "S"])('rank %s reads as "Rank %s" once, with the letter hidden and no XP', async (rank) => {
     const html = await renderRank(rank);
     expect(html).toMatch(/<span[^>]*class="rank-badge"/);
-    // Screen readers get one sentence; the visual letter and XP are hidden from them.
-    expect(html).toContain(`<span class="sr-only">Rank ${rank}, ${xp} XP</span>`);
+    // Screen readers get one sentence; the visual letter is hidden from them.
+    expect(html).toContain(`<span class="sr-only">Rank ${rank}</span>`);
     expect(html).toMatch(/<span[^>]*aria-hidden="true"[^>]*><span class="rb-letter">/);
-    const visible = html.replace(/<span class="sr-only">[^<]*<\/span>/, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    expect(visible).toBe(`${rank} ${xp} XP`);
-  });
-
-  it("can leave the XP out (the quest card shows it elsewhere)", async () => {
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(RankBadge, { props: { rank: "A", showXp: false } });
-    expect(html).toContain('<span class="sr-only">Rank A</span>');
     expect(html).not.toContain("XP");
   });
 });
